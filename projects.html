@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Venkatesh Babu K.R. — Electronics Projects</title>
+<style>
+  :root {
+    --bg: #F7F3EA;
+    --bg-soft: #FBF8F1;
+    --ink: #262521;
+    --ink-soft: #5C5A52;
+    --green: #3F5B4D;
+    --green-light: #8FA89A;
+    --line: rgba(38,37,33,0.12);
+    --serif: 'Source Serif Pro', Georgia, 'Times New Roman', serif;
+    --sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+  
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    line-height: 1.5;
+    padding: 30px 4vw;
+  }
+
+  .container { max-width: 1100px; margin: 0 auto; }
+
+  .nav-bar-row {
+    display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;
+  }
+  .back-home {
+    display: inline-flex; align-items: center; gap: 8px; color: var(--ink-soft);
+    font-size: 0.9rem; text-decoration: none; transition: 0.2s;
+  }
+  .back-home:hover { color: var(--ink); }
+
+  /* Admin Status indicator badge */
+  .admin-badge {
+    padding: 4px 12px; border-radius: 999px; font-size: 0.75rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.05em; display: none;
+    background: rgba(63,91,77,0.1); color: var(--green); border: 1px solid var(--green-light);
+  }
+
+  .header-area {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    margin-bottom: 32px; border-bottom: 1px solid var(--line); padding-bottom: 16px;
+    flex-wrap: wrap; gap: 16px;
+  }
+  .header-area h1 { font-family: var(--serif); font-size: clamp(1.8rem, 4vw, 2.5rem); }
+  
+  /* ---------- ADMIN CONTROLS PANEL ---------- */
+  #admin-upload-panel {
+    background: var(--bg-soft); border: 1px solid var(--line);
+    border-radius: 16px; padding: 24px; margin-bottom: 32px; display: none;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.02);
+  }
+  #admin-upload-panel h2 { font-family: var(--serif); font-size: 1.25rem; margin-bottom: 16px; color: var(--green); }
+  .form-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 16px;
+  }
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-group label { font-size: 0.8rem; font-weight: 600; color: var(--ink-soft); }
+  .form-group input[type="text"] {
+    padding: 10px; border-radius: 8px; border: 1px solid var(--line); font-family: inherit; font-size: 0.9rem; background: var(--bg);
+  }
+  .form-group input[type="file"] { font-size: 0.8rem; padding-top: 6px; }
+  .btn-submit-project {
+    padding: 12px 24px; background: var(--green); color: white; border: none;
+    border-radius: 8px; font-weight: 600; cursor: pointer; transition: 0.2s; align-self: flex-end;
+  }
+  .btn-submit-project:hover { background: var(--ink); }
+
+  /* ---------- PROJECTS MATRIX TABLE ---------- */
+  .table-wrapper {
+    background: var(--bg-soft); border: 1px solid var(--line); border-radius: 16px; overflow: hidden;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.02);
+  }
+  table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.95rem; }
+  th, td { padding: 16px 20px; border-bottom: 1px solid var(--line); }
+  th { background: rgba(38,37,33,0.03); font-weight: 600; color: var(--ink-soft); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; }
+  tr:last-child td { border-bottom: none; }
+  
+  .col-sl { width: 80px; font-family: monospace; color: var(--ink-soft); }
+  .col-name { font-weight: 600; color: var(--ink); }
+  
+  .media-link {
+    color: #3C5670; text-decoration: underline; cursor: pointer; font-weight: 500; display: inline-flex; align-items: center; gap: 4px;
+  }
+  .media-link:hover { color: var(--green); }
+  .empty-cell { color: var(--ink-soft); font-style: italic; font-size: 0.85rem; }
+
+  /* Action menu setup for admin deleting items */
+  .action-cell { width: 60px; text-align: center; position: relative; }
+  .btn-actions-trigger { background: none; border: none; cursor: pointer; font-weight: bold; font-size: 1.1rem; color: var(--ink-soft); padding: 4px; }
+  .btn-actions-trigger:hover { color: var(--ink); }
+  .actions-dropdown {
+    position: absolute; right: 20px; top: 40px; background: var(--bg-soft); border: 1px solid var(--line);
+    border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); z-index: 100; display: none;
+  }
+  .actions-dropdown button {
+    background: none; border: none; color: #C24B4B; padding: 8px 16px; font-size: 0.8rem; font-weight: 600; cursor: pointer; white-space: nowrap; width: 100%;
+  }
+  .actions-dropdown button:hover { background: rgba(194,75,75,0.08); }
+
+  /* ---------- INTERACTIVE MEDIA PREVIEW MODAL ---------- */
+  #media-preview-modal {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.6); backdrop-filter: blur(4px);
+    z-index: 2000; display: none; align-items: center; justify-content: center; padding: 20px;
+  }
+  .modal-container {
+    background: var(--bg); width: 100%; max-width: 850px; height: 80vh;
+    border-radius: 16px; display: flex; flex-direction: column; overflow: hidden;
+    border: 1px solid var(--line); box-shadow: 0 24px 48px rgba(0,0,0,0.25);
+  }
+  .modal-header {
+    background: var(--bg-soft); padding: 14px 20px; border-bottom: 1px solid var(--line);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .modal-header h3 { font-family: var(--serif); font-size: 1.1rem; }
+  .modal-close-btn {
+    background: var(--ink); color: var(--bg); border: none; padding: 6px 14px;
+    border-radius: 6px; font-size: 0.8rem; font-weight: 600; cursor: pointer;
+  }
+  .modal-close-btn:hover { background: #C24B4B; }
+  .modal-body { flex: 1; width: 100%; height: 100%; background: #fff; display: flex; align-items: center; justify-content: center; }
+  .modal-body iframe, .modal-body img, .modal-body video { width: 100%; height: 100%; border: none; object-fit: contain; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="nav-bar-row">
+    <a href="index.html" class="back-home">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      Back to Home Portfolio
+    </a>
+    <div id="admin-status-badge" class="admin-badge">Admin Workspace Unlocked</div>
+  </div>
+
+  <div class="header-area">
+    <div>
+      <h1>Electronics Workspace & Engineering Projects</h1>
+      <p style="color: var(--ink-soft); font-size: 0.95rem; margin-top: 4px;">Public repository of built schematics, hardware components, and code architectures.</p>
+    </div>
+  </div>
+
+  <div id="admin-upload-panel">
+    <h2>Add New Engineering Project Asset</h2>
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="proj-name">Project Description / Title</label>
+        <input type="text" id="proj-name" placeholder="e.g., IoT Smart Power Grid Tracker">
+      </div>
+      <div class="form-group">
+        <label for="proj-source">Source Code / Schematic File</label>
+        <input type="file" id="proj-source">
+      </div>
+      <div class="form-group">
+        <label for="proj-media">Project Image / Video Demo</label>
+        <input type="file" id="proj-media" accept="image/*,video/*">
+      </div>
+      <button class="btn-submit-project" id="btn-save-project">Upload Project</button>
+    </div>
+  </div>
+
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th class="col-sl">Sl. No.</th>
+          <th>Project Name</th>
+          <th>Source Files</th>
+          <th>Images / Videos</th>
+          <th class="admin-header" style="display:none; width:60px; text-align:center;">Actions</th>
+        </tr>
+      </thead>
+      <tbody id="projects-table-body">
+        </tbody>
+    </table>
+  </div>
+</div>
+
+<div id="media-preview-modal">
+  <div class="modal-container">
+    <div class="modal-header">
+      <h3 id="modal-title">Project Asset Preview</h3>
+      <button class="modal-close-btn" id="modal-close-trigger">Close Preview</button>
+    </div>
+    <div class="modal-body" id="modal-body-content">
+      </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const tableBody = document.getElementById('projects-table-body');
+    const adminPanel = document.getElementById('admin-upload-panel');
+    const adminBadge = document.getElementById('admin-status-badge');
+    const adminHeaders = document.querySelectorAll('.admin-header');
+    
+    const isAdmin = localStorage.getItem('gate_authenticated_permanent') === 'true';
+    
+    if (isAdmin) {
+      adminPanel.style.display = 'block';
+      adminBadge.style.display = 'inline-block';
+      adminHeaders.forEach(el => el.style.display = 'table-cell');
+    }
+
+    let projectStorageArray = JSON.parse(localStorage.getItem('portfolio_electronics_projects')) || [
+      { 
+        id: 1, 
+        name: "Sample Default: 8051 Microcontroller Architecture Speedometer", 
+        sourceUrl: "", sourceName: "",
+        mediaUrl: "", mediaName: "", mediaType: ""
+      }
+    ];
+
+    function renderProjectsMatrix() {
+      tableBody.innerHTML = '';
+      
+      if (projectStorageArray.length === 0) {
+        tableBody.innerHTML = `<tr><td colspan="${isAdmin ? 5 : 4}" style="text-align:center; color:var(--ink-soft); padding:30px; font-style:italic;">No electronics project profiles uploaded yet.</td></tr>`;
+        return;
+      }
+
+      projectStorageArray.forEach((proj, index) => {
+        const row = document.createElement('tr');
+        
+        const slTd = document.createElement('td');
+        slTd.className = 'col-sl';
+        slTd.textContent = String(index + 1).padStart(2, '0');
+        row.appendChild(slTd);
+
+        const nameTd = document.createElement('td');
+        nameTd.className = 'col-name';
+        nameTd.textContent = proj.name;
+        row.appendChild(nameTd);
+
+        const srcTd = document.createElement('td');
+        if (proj.sourceUrl) {
+          srcTd.innerHTML = `<span class="media-link view-source-trigger" data-id="${proj.id}">${proj.sourceName || 'View Source Code'}</span>`;
+        } else {
+          srcTd.innerHTML = `<span class="empty-cell">—</span>`;
+        }
+        row.appendChild(srcTd);
+
+        const mediaTd = document.createElement('td');
+        if (proj.mediaUrl) {
+          mediaTd.innerHTML = `<span class="media-link view-media-trigger" data-id="${proj.id}">${proj.mediaName || 'View Attachment'}</span>`;
+        } else {
+          mediaTd.innerHTML = `<span class="empty-cell">—</span>`;
+        }
+        row.appendChild(mediaTd);
+
+        if (isAdmin) {
+          const actionTd = document.createElement('td');
+          actionTd.className = 'action-cell';
+          actionTd.innerHTML = `
+            <button class="btn-actions-trigger">⋮</button>
+            <div class="actions-dropdown">
+              <button class="delete-project-btn" data-id="${proj.id}">Delete Project</button>
+            </div>
+          `;
+          
+          const trigger = actionTd.querySelector('.btn-actions-trigger');
+          const dropdown = actionTd.querySelector('.actions-dropdown');
+          
+          trigger.addEventListener('click', (e) => {
+            e.stopPropagation();
+            document.querySelectorAll('.actions-dropdown').forEach(m => { if (m !== dropdown) m.style.display = 'none'; });
+            dropdown.style.display = dropdown.style.display === 'block' ? 'none' : 'block';
+          });
+          
+          row.appendChild(actionTd);
+        }
+
+        tableBody.appendChild(row);
+      });
+    }
+
+    // ---------- FILE STORAGE PROCESSING ON SUBMIT ----------
+    const saveBtn = document.getElementById('btn-save-project');
+    const nameInput = document.getElementById('proj-name');
+    const sourceInput = document.getElementById('proj-source');
+    const mediaInput = document.getElementById('proj-media');
+
+    if (saveBtn) {
+      saveBtn.addEventListener('click', () => {
+        const titleText = nameInput.value.trim();
+        const sourceFile = sourceInput.files[0];
+        const mediaFile = mediaInput.files[0];
+
+        if (!titleText) {
+          alert("Please enter a project title or description.");
+          return;
+        }
+
+        let loadedSourceUrl = "", loadedSourceName = "";
+        let loadedMediaUrl = "", loadedMediaName = "", loadedMediaType = "";
+
+        const readSource = () => {
+          return new Promise((resolve) => {
+            if (!sourceFile) return resolve();
+            const reader = new FileReader();
+            reader.onload = (e) => {
+              loadedSourceUrl = e.target.result;
+              loadedSourceName = sourceFile.name;
+              resolve();
+            };
+            reader.readAsDataURL(sourceFile);
+          });
+        };
+
+        const readMedia = () => {
+          return new Promise((resolve) => {
+            if (!mediaFile) return resolve();
+            const reader = new FileReader();
+            reader.onload = (e) => {
+              loadedMediaUrl = e.target.result;
+              loadedMediaName = mediaFile.name;
+              loadedMediaType = mediaFile.type;
+              resolve();
+            };
+            reader.readAsDataURL(mediaFile);
+          });
+        };
+
+        Promise.all([readSource(), readMedia()]).then(() => {
+          const newProject = {
+            id: Date.now(),
+            name: titleText,
+            sourceUrl: loadedSourceUrl,
+            sourceName: loadedSourceName,
+            mediaUrl: loadedMediaUrl,
+            mediaName: loadedMediaName,
+            mediaType: loadedMediaType
+          };
+
+          try {
+            projectStorageArray.push(newProject);
+            localStorage.setItem('portfolio_electronics_projects', JSON.stringify(projectStorageArray));
+            
+            nameInput.value = '';
+            sourceInput.value = '';
+            mediaInput.value = '';
+            
+            renderProjectsMatrix();
+          } catch (err) {
+            alert("Storage capacity full. Please compress your codes/images or remove old logs before making new submissions.");
+            projectStorageArray.pop();
+          }
+        });
+      });
+    }
+
+    // ---------- MODAL SANDBOX VIEWPORT CONTROLLER ----------
+    const modal = document.getElementById('media-preview-modal');
+    const modalTitle = document.getElementById('modal-title');
+    const modalBody = document.getElementById('modal-body-content');
+    const modalClose = document.getElementById('modal-close-trigger');
+
+    modalClose.addEventListener('click', () => {
+      modal.style.display = 'none';
+      modalBody.innerHTML = '';
+    });
+
+    tableBody.addEventListener('click', (e) => {
+      if (e.target.classList.contains('view-source-trigger')) {
+        const id = parseInt(e.target.getAttribute('data-id'));
+        const proj = projectStorageArray.find(p => p.id === id);
+        if (proj && proj.sourceUrl) {
+          modalTitle.textContent = `${proj.name} — Source File`;
+          modalBody.innerHTML = `<iframe src="${proj.sourceUrl}"></iframe>`;
+          modal.style.display = 'flex';
+        }
+      }
+      
+      if (e.target.classList.contains('view-media-trigger')) {
+        const id = parseInt(e.target.getAttribute('data-id'));
+        const proj = projectStorageArray.find(p => p.id === id);
+        if (proj && proj.mediaUrl) {
+          modalTitle.textContent = `${proj.name} — Media View`;
+          
+          if (proj.mediaType && proj.mediaType.startsWith('video/')) {
+            modalBody.innerHTML = `<video src="${proj.mediaUrl}" controls autoplay style="max-width:100%; max-height:100%;"></video>`;
+          } else {
+            modalBody.innerHTML = `<img src="${proj.mediaUrl}" alt="Attachment View">`;
+          }
+          modal.style.display = 'flex';
+        }
+      }
+
+      if (e.target.classList.contains('delete-project-btn')) {
+        const id = parseInt(e.target.getAttribute('data-id'));
+        if (confirm("Are you sure you want to permanently delete this project asset row?")) {
+          projectStorageArray = projectStorageArray.filter(p => p.id !== id);
+          localStorage.setItem('portfolio_electronics_projects', JSON.stringify(projectStorageArray));
+          renderProjectsMatrix();
+        }
+      }
+    });
+
+    document.addEventListener('click', () => {
+      document.querySelectorAll('.actions-dropdown').forEach(m => m.style.display = 'none');
+    });
+
+    renderProjectsMatrix();
+  });
+</script>
+
+</body>
+</html>

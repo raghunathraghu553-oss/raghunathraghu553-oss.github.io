@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Venkatesh Babu K.R. — Home</title>
+<style>
+  :root{
+    --bg:#F7F3EA;
+    --bg-soft:#FBF8F1;
+    --ink:#262521;
+    --ink-soft:#5C5A52;
+    --green:#3F5B4D;
+    --green-soft:#8FA89A;
+    --saffron:#D99A52;
+    --saffron-soft:#E8C49A;
+    --blue:#3C5670;
+    --blue-soft:#9AB0C2;
+    --line: rgba(38,37,33,0.12);
+    --serif: 'Source Serif Pro', Georgia, 'Times New Roman', serif;
+    --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:var(--sans);
+    line-height:1.5;
+    overflow-x:hidden;
+  }
+  a{color:inherit;text-decoration:none;}
+
+  /* ---------- NAV BAR ---------- */
+  .nav{
+    position:sticky;top:0;z-index:50;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:18px 28px;
+    background:rgba(247,243,234,0.85);
+    backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+  }
+  .nav .burger{
+    width:26px;height:18px;position:relative;cursor:pointer;
+    background:none;border:none;padding:0;
+  }
+  .nav .burger span{
+    display:block;height:2px;background:var(--ink);
+    position:absolute;left:0;width:100%; transition:.3s;
+  }
+  .nav .burger span:nth-child(1){top:0;}
+  .nav .burger span:nth-child(2){top:8px;}
+  .nav .burger span:nth-child(3){top:16px;}
+  .nav .burger.open span:nth-child(1){ top:8px; transform:rotate(45deg); }
+  .nav .burger.open span:nth-child(2){ opacity:0; }
+  .nav .burger.open span:nth-child(3){ top:8px; transform:rotate(-45deg); }
+  .nav .login{
+    font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;
+    border:1px solid var(--ink); padding:7px 16px;border-radius:999px; transition:.25s;
+    background:none; cursor:pointer; font-family:inherit; color:inherit;
+  }
+  .nav .login:hover{background:var(--ink);color:var(--bg-soft);}
+
+  /* ---------- SIDE MENU DRAWER ---------- */
+  .drawer-overlay{
+    position:fixed; inset:0; background:rgba(38,37,33,0.35);
+    opacity:0; pointer-events:none; transition:opacity .3s; z-index:90;
+  }
+  .drawer-overlay.show{ opacity:1; pointer-events:auto; }
+  .drawer{
+    position:fixed; top:0; left:0; height:100%; width:min(280px,80vw);
+    background:var(--bg-soft); z-index:95;
+    transform:translateX(-100%); transition:transform .35s cubic-bezier(.2,.9,.3,1);
+    box-shadow:18px 0 40px -20px rgba(0,0,0,.3);
+    padding:26px 24px; display:flex; flex-direction:column; gap:4px;
+  }
+  .drawer.open{ transform:translateX(0); }
+  .drawer-head{
+    font-family:var(--serif); font-size:1.1rem; font-weight:600; margin-bottom:14px;
+  }
+  .drawer-link{
+    padding:11px 12px; border-radius:10px; color:var(--ink-soft); font-size:.95rem;
+    transition:.2s;
+  }
+  .drawer-link:hover{ background:rgba(63,91,77,0.1); color:var(--ink); }
+  .drawer-link.active{ background:var(--green-soft); color:#22332B; font-weight:600; }
+
+  /* ---------- LOGIN MODAL ---------- */
+  .modal-overlay{
+    position:fixed; inset:0; background:rgba(38,37,33,0.4);
+    display:flex; align-items:center; justify-content:center;
+    opacity:0; pointer-events:none; transition:opacity .25s; z-index:99;
+  }
+  .modal-overlay.show{ opacity:1; pointer-events:auto; }
+  .modal{
+    background:var(--bg-soft); border-radius:20px; padding:30px 28px;
+    width:min(360px,90vw); box-shadow:0 30px 60px -20px rgba(0,0,0,.35);
+    transform:translateY(14px) scale(.97); transition:transform .3s;
+  }
+  .modal-overlay.show .modal{ transform:translateY(0) scale(1); }
+  .modal-title{ font-family:var(--serif); font-size:1.3rem; font-weight:600; }
+  .modal-sub{ font-size:.82rem; color:var(--ink-soft); margin:4px 0 16px; }
+  .modal input{
+    width:100%; padding:11px 14px; border-radius:10px; border:1px solid var(--line);
+    background:#fff; margin-bottom:12px; font-size:.92rem; font-family:inherit;
+  }
+  .modal input:focus{ outline:2px solid var(--green-soft); }
+  .modal-actions{ display:flex; gap:8px; margin-top:6px; }
+  .btn-ghost, .btn-secondary, .btn-solid{
+    flex:1; padding:10px 0; border-radius:999px; font-size:.82rem; font-weight:600;
+    cursor:pointer; font-family:inherit; transition:.2s; text-align:center; border:none;
+  }
+  .btn-ghost{ background:none; color:var(--ink); border:1px solid var(--ink); }
+  .btn-ghost:hover{ background:rgba(38,37,33,0.06); }
+  .btn-secondary{ background:rgba(38,37,33,0.08); color:var(--ink-soft); }
+  .btn-secondary:hover{ background:rgba(38,37,33,0.15); color:var(--ink); }
+  .btn-solid{ background:var(--ink); color:var(--bg-soft); }
+  .btn-solid:hover{ background:var(--green); }
+  .modal-msg{ margin-top:12px; font-size:.82rem; min-height:1.2em; font-weight:600; }
+  .modal-msg.error{ color:#C24B4B; }
+  .modal-msg.success{ color:var(--green); }
+
+  /* ---------- BACKGROUND CURVE DESIGN ---------- */
+  .curve-wrap{ position:relative; padding-bottom:10px; }
+  .curve-svg{
+    position:absolute; left:0; top:0; width:100%; height:100%;
+    z-index:0; pointer-events:none;
+  }
+  .curve-svg path{
+    fill:none; stroke:var(--green-soft); stroke-width:2;
+    stroke-dasharray:6 8; opacity:.55;
+  }
+
+  /* ---------- HERO HEADER SECTION ---------- */
+  .hero{
+    position:relative; z-index:1;
+    display:flex;align-items:center;gap:36px;
+    padding:60px 8vw 10px; flex-wrap:wrap;
+  }
+  .photo-wrap{
+    width:168px;height:168px;border-radius:50%;
+    overflow:hidden;flex-shrink:0;
+    border:3px solid var(--bg-soft);
+    box-shadow:0 0 0 4px var(--green-soft), 0 18px 30px -14px rgba(63,91,77,0.45);
+    position:relative; animation:floatIn .8s ease both;
+  }
+  .photo-wrap img{width:100%;height:100%;object-fit:cover;display:block;}
+  @keyframes floatIn{
+    from{opacity:0;transform:translateY(18px) scale(.94);}
+    to{opacity:1;transform:translateY(0) scale(1);}
+  }
+  .hero-text{animation:floatIn .9s .12s ease both;}
+  .hero-text .name{
+    font-family:var(--serif); font-size:clamp(2rem,4vw,2.7rem); font-weight:600;color:var(--ink);
+  }
+  .hero-text .role{
+    margin-top:6px;font-size:1rem;color:var(--blue);font-weight:600; letter-spacing:.02em;
+  }
+  .tags{ margin-top:14px;display:flex;gap:10px;flex-wrap:wrap; }
+  .tags span{
+    font-size:.78rem;letter-spacing:.05em;text-transform:uppercase;
+    padding:6px 14px;border-radius:999px;font-weight:600;
+  }
+  .tag-humanist{background:var(--green-soft);color:#22332B;}
+  .tag-naturist{background:#CFE0D2;color:#22332B;}
+  .tag-hustler{background:var(--saffron-soft);color:#5A3A14;}
+  .tag-indian{background:var(--blue-soft);color:#1F2E3C;}
+
+  /* ---------- LABELS ---------- */
+  .section-label{
+    font-family:var(--serif); font-size:.95rem; letter-spacing:.18em; text-transform:uppercase;
+    color:var(--ink-soft); display:flex;align-items:center;gap:14px; margin:0 8vw 18px;
+    position:relative; z-index:1;
+  }
+  .section-label::after{ content:"";flex:1;height:1px;background:var(--line); }
+
+  /* ---------- INSPIRATION SECTION GRID ---------- */
+  .insp-outer{
+    margin:0 8vw 70px;
+    background:var(--bg-soft);
+    border:1px solid var(--line);
+    border-radius:28px;
+    padding:34px 30px;
+    position:relative; overflow:hidden; z-index:1;
+    display:flex; align-items:center; gap:36px; flex-wrap:wrap;
+  }
+  .insp-outer::before{
+    content:"";position:absolute;inset:0;
+    background:radial-gradient(circle at 85% 15%, rgba(217,154,82,0.10), transparent 55%),
+               radial-gradient(circle at 10% 90%, rgba(63,91,77,0.10), transparent 55%);
+    pointer-events:none;
+  }
+
+  .insp-facts{ flex:1 1 280px; min-width:240px; position:relative; z-index:1; }
+  .insp-facts .who{ font-family:var(--serif);font-weight:600;font-size:1.5rem; }
+  .insp-facts .what{ font-size:.78rem;letter-spacing:.08em;text-transform:uppercase; font-weight:700; margin:4px 0 14px; }
+  .insp-facts ul{ list-style:none; display:flex; flex-direction:column; gap:8px; }
+  .insp-facts li{ font-size:.92rem; color:var(--ink-soft); padding-left:18px; position:relative; }
+  .insp-facts li::before{
+    content:""; position:absolute; left:0; top:.5em; width:7px;height:7px;border-radius:50%;
+    background:var(--green);
+  }
+  .dots{display:flex;gap:8px;margin-top:18px;}
+  .dot{ width:7px;height:7px;border-radius:50%;background:var(--line); cursor:pointer; transition:.3s; }
+  .dot.active{width:22px;border-radius:5px;background:var(--ink);}
+
+  /* ---------- CIRCLE ANIMATION ZONE ---------- */
+  .stage{ flex:0 0 auto; position:relative; height:240px; width:260px; z-index:1; }
+  .orbit-hint{ text-align:center;font-size:.7rem;color:var(--ink-soft); letter-spacing:.05em;margin-top:8px;opacity:.7;width:100%; }
+
+  .circle{
+    border-radius:50%;overflow:hidden;position:absolute;
+    border:4px solid var(--bg-soft);
+    transition:transform .55s cubic-bezier(.2,.9,.3,1), opacity .55s, box-shadow .55s;
+    background:#eee; cursor: pointer;
+  }
+  .circle img{width:100%;height:100%;object-fit:cover;display:block;}
+  
+  /* Central Active Circle */
+  .circle.main{
+    width:160px;height:160px;z-index:3; top:40px; left:50%;
+    transform: translateX(-50%);
+    box-shadow:0 22px 40px -16px rgba(38,37,33,0.35), 0 0 0 6px var(--green-soft);
+  }
+  /* Top Orbiting Circle */
+  .circle.side.top{ width:75px;height:75px;opacity:.55; z-index:2; top:0; left:20px; }
+  /* Bottom Orbiting Circle */
+  .circle.side.bottom{ width:75px;height:75px;opacity:.55; z-index:2; bottom:0; right:20px; }
+  
+  .circle.side:hover{ opacity:.95; transform: scale(1.05) translateX(-50%); }
+  /* Fix hover alignment rule adjustment since main circle has translateX offset layout */
+  .circle.side.top:hover{ transform: scale(1.05); }
+  .circle.side.bottom:hover{ transform: scale(1.05); }
+
+  .insp-fact-wrap{ animation:fadeUp .5s ease both; }
+  @keyframes fadeUp{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+
+  @media (max-width:780px){
+    .insp-outer{ flex-direction:column-reverse; }
+    .stage{ width:100%; max-width:260px; margin: 0 auto; }
+  }
+
+  /* ---------- ABOUT SECTION ---------- */
+  .about{ margin:0 8vw 70px; position:relative; z-index:1; }
+  .about-grid{ display:flex; gap:44px; flex-wrap:wrap; }
+  .about p{ max-width:640px;color:var(--ink-soft);font-size:1.02rem; line-height:1.8; margin-bottom:16px; }
+  .about strong{color:var(--ink);}
+  .about-facts{ flex:0 0 260px; display:flex; flex-direction:column; gap:14px; }
+  .about-facts .fact{ background:var(--bg-soft); border:1px solid var(--line); border-radius:16px; padding:14px 16px; }
+  .about-facts .fact .k{ font-size:.7rem; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-soft); font-weight:700; }
+  .about-facts .fact .v{ font-family:var(--serif); font-size:1.1rem; margin-top:2px; }
+
+  /* ---------- FOOTER ---------- */
+  footer{
+    border-top:1px solid var(--line); padding:26px 8vw; display:flex; justify-content:space-between;
+    flex-wrap:wrap; gap:14px; font-size:.85rem; color:var(--ink-soft); position:relative; z-index:1;
+  }
+  footer .loc{ display:flex; align-items:center; gap:6px; }
+  footer a:hover{color:var(--blue);}
+
+  @media (max-width:640px){
+    .hero{padding:48px 6vw 10px;}
+    .about,.section-label,.insp-outer{margin:0 6vw 40px;}
+  }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false">
+    <span></span><span></span><span></span>
+  </button>
+  <button class="login" id="login-btn">Login</button>
+</nav>
+
+<div class="drawer-overlay" id="drawer-overlay"></div>
+<aside class="drawer" id="drawer">
+  <div class="drawer-head">Menu</div>
+  <a href="index.html" class="drawer-link active">Home</a>
+  <a href="gate.html" class="drawer-link">Achievements · GATE</a>
+  <a href="projects.html" class="drawer-link">Electronics Projects</a>
+  <a href="credential.html" class="drawer-link">Courses & Books</a>
+  <a href="youtube.html" class="drawer-link">YouTube Works</a>
+  <a href="calender.html" class="drawer-link">Calendar</a>
+  <a href="contacts.html" class="drawer-link">Contact</a>
+</aside>
+
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal">
+    <div class="modal-title">Admin Login</div>
+    <p class="modal-sub">Restricted access — enter administrative key.</p>
+    <input type="password" placeholder="Enter Administrative Password" id="login-pass">
+    <div class="modal-actions">
+      <button class="btn-ghost" id="login-cancel">Cancel</button>
+      <button class="btn-secondary" id="login-reset">Reset</button>
+      <button class="btn-solid" id="login-submit">Submit</button>
+    </div>
+    <div class="modal-msg" id="login-msg"></div>
+  </div>
+</div>
+
+<div class="curve-wrap">
+  <svg class="curve-svg" viewBox="0 0 1000 520" preserveAspectRatio="none">
+    <path d="M 140 230 C 280 350, 520 250, 720 380 S 880 470, 940 500" />
+  </svg>
+
+  <section class="hero">
+    <div class="photo-wrap">
+      <img id="profile-photo" src="babu.jpeg" alt="Venkatesh Babu K.R.">
+    </div>
+    <div class="hero-text">
+      <div class="name">Venkatesh Babu K.R.</div>
+      <div class="role">Electrical Engineer</div>
+      <div class="tags">
+        <span class="tag-humanist">Humanist</span>
+        <span class="tag-naturist">Naturist</span>
+        <span class="tag-hustler">Hustler</span>
+        <span class="tag-indian">Indian</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-label">Inspiration</div>
+
+  <div class="insp-outer">
+    <div class="insp-facts">
+      <div class="insp-fact-wrap" id="factwrap">
+        <div class="who" id="who"></div>
+        <div class="what" id="what"></div>
+        <ul id="facts"></ul>
+        <div class="dots" id="dots"></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="stage" id="stage">
+        <div class="circle side top" id="circle-top"><img id="img-top" src="" alt="Top Option"></div>
+        <div class="circle main" id="circle-main"><img id="img-main" src="" alt="Active Focus"></div>
+        <div class="circle side bottom" id="circle-bottom"><img id="img-bottom" src="" alt="Bottom Option"></div>
+      </div>
+      <div class="orbit-hint">
+        <svg style="vertical-align: middle; margin-right: 4px;" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+        Click outer circles to shift profiles
+      </div>
+    </div>
+  </div>
+</div>
+
+<section class="about">
+  <div class="section-label" style="margin:0 0 18px;">About me</div>
+  <div class="about-grid">
+    <div>
+      <p>
+        I'm an <strong>Electrical Engineer</strong> currently studying at <strong>SIT</strong>.
+        I was born into a humble, beautiful family built on strong moral values, and that upbringing
+        is still the lens I see everything through — work, people, and the choices I make.
+      </p>
+      <p>
+        I'm endlessly curious about how things work, from the AC motor in a fan to the way a proof in
+        number theory clicks into place. I keep on improving my knowledge across electronics, mathematics
+        and the GATE syllabus, and I try to actually use what I learn — through small projects, problem-sets,
+        and the occasional 3 a.m. rabbit hole.
+      </p>
+      <p>
+        Above every degree or title, I intend to be a <strong>good human being</strong> — someone who serves
+        people the way Tesla served the world, holds on to roots and country the way Kalam did, and chases
+        a subject with the same obsessive passion Ramanujan had for numbers.
+      </p>
+      <p>
+        Outside of circuits and equations, I care about staying close to nature, keeping my habits disciplined,
+        and building things — be it a calendar to track my own progress, a video, or a tool someone else can use.
+      </p>
+    </div>
+    <div class="about-facts">
+      <div class="fact"><div class="k">Studying at</div><div class="v">SIT</div></div>
+      <div class="fact"><div class="k">Field</div><div class="v">Electrical Engineering</div></div>
+      <div class="fact"><div class="k">Currently chasing</div><div class="v">GATE · EE</div></div>
+      <div class="fact"><div class="k">Driven by</div><div class="v">Curiosity & Discipline</div></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <span>© 2026 Venkatesh Babu K.R.</span>
+  <span class="loc">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-7.5-7-12a7 7 0 1 1 14 0c0 4.5-7 12-7 12Z"/><circle cx="12" cy="9" r="2.5"/></svg>
+    Sira, Tumkur, Karnataka
+  </span>
+  <span>
+    <a href="mailto:1si25ee059@sit.ac.in">1si25ee059@sit.ac.in</a> ·
+    <a href="tel:8971581495">+91 89715 81495</a> ·
+    <a href="https://instagram.com/venkeee_01" target="_blank">@venkeee_01</a> ·
+    <a href="https://linkedin.com/in/venkatesh-babu-k-r" target="_blank">LinkedIn</a>
+  </span>
+</footer>
+
+<script>
+ /* ---------------- MENU DRAWER CONTROLS ---------------- */
+  const burger = document.getElementById('burger');
+  const drawer = document.getElementById('drawer');
+  const drawerOverlay = document.getElementById('drawer-overlay');
+
+  burger.addEventListener('click', () => {
+    const isOpen = drawer.classList.toggle('open');
+    burger.classList.toggle('open');
+    drawerOverlay.classList.toggle('show');
+    burger.setAttribute('aria-expanded', isOpen);
+  });
+
+  function closeDrawer() {
+    drawer.classList.remove('open');
+    burger.classList.remove('open');
+    drawerOverlay.classList.remove('show');
+    burger.setAttribute('aria-expanded', 'false');
+  }
+  drawerOverlay.addEventListener('click', closeDrawer);
+
+  /* ---------------- SECURE LOG IN / LOG OUT ARCHITECTURE ---------------- */
+  const loginBtn = document.getElementById('login-btn');
+  const modalOverlay = document.getElementById('modal-overlay');
+  const loginCancel = document.getElementById('login-cancel');
+  const loginReset = document.getElementById('login-reset');
+  const loginSubmit = document.getElementById('login-submit');
+  const loginPass = document.getElementById('login-pass');
+  const loginMsg = document.getElementById('login-msg');
+
+  // Dynamic Login Status Evaluation Engine
+  function evaluateAuthStatus() {
+    const isAdmin = localStorage.getItem('gate_authenticated_permanent') === 'true';
+    if (isAdmin) {
+      loginBtn.textContent = "Log Out";
+      loginBtn.style.background = "var(--ink)";
+      loginBtn.style.color = "var(--bg-soft)";
+    } else {
+      loginBtn.textContent = "Login";
+      loginBtn.style.background = "none";
+      loginBtn.style.color = "inherit";
+    }
+  }
+
+  loginBtn.addEventListener('click', () => {
+    const isAdmin = localStorage.getItem('gate_authenticated_permanent') === 'true';
+    if (isAdmin) {
+      // If already logged in, clicking the button triggers Log Out instantly
+      localStorage.removeItem('gate_authenticated_permanent');
+      evaluateAuthStatus();
+      window.location.reload();
+    } else {
+      modalOverlay.classList.add('show');
+      clearLoginForm();
+    }
+  });
+
+  function closeModal() {
+    modalOverlay.classList.remove('show');
+    clearLoginForm();
+  }
+
+  function clearLoginForm() {
+    loginPass.value = '';
+    loginMsg.textContent = '';
+    loginMsg.className = 'modal-msg';
+  }
+
+  loginCancel.addEventListener('click', closeModal);
+  loginReset.addEventListener('click', clearLoginForm);
+  
+  modalOverlay.addEventListener('click', (e) => {
+    if (e.target === modalOverlay) closeModal();
+  });
+
+  // Password submission authentication
+  loginSubmit.addEventListener('click', () => {
+    const secretKey = loginPass.value.trim();
+
+    if (!secretKey) {
+      loginMsg.textContent = "Please provide an access password.";
+      loginMsg.className = "modal-msg error";
+      return;
+    }
+
+    if (secretKey === "qwerty123") {
+      localStorage.setItem('gate_authenticated_permanent', 'true');
+      loginMsg.textContent = "Access Granted. Welcome Administrator.";
+      loginMsg.className = "modal-msg success";
+      loginMsg.style.color = "var(--green)";
+      
+      setTimeout(() => {
+        closeModal();
+        evaluateAuthStatus();
+        window.location.reload(); // Reloads layout to apply privileges instantly
+      }, 1000);
+    } else {
+      loginMsg.textContent = "Incorrect key authorization failed.";
+      loginMsg.className = "modal-msg error";
+      loginMsg.style.color = "#C24B4B";
+    }
+  });
+
+  /* ---------------- INTERCHANGING CIRCLES ENGINE ---------------- */
+  const inspirations = [
+    {
+      who: "Srinivasa Ramanujan",
+      what: "Pure Mathematician",
+      image: "ramanujan.jpg",
+      facts: ["Chased math with absolute, obsessive passion.", "Discovered profound theorems with zero formal training.", "Saw numbers as reflections of divine beauty."]
+    },
+    {
+      who: "Nikola Tesla",
+      what: "Electrical Visionary",
+      image: "tesla.jpg",
+      facts: ["Served the world via alternating current innovations.", "Driven entirely by foundational, raw creation curiosity.", "Visualized whole complex schematic designs effortlessly."]
+    },
+    {
+      who: "APJ Abdul Kalam",
+      what: "Aerospace Scientist & Leader",
+      image: "kalam.jpg",
+      facts: ["Retained deep cultural roots while modernizing science.", "Dedicated life path tracking to teaching Indian youth.", "Embodied humility and disciplined work ethics."]
+    }
+  ];
+
+  let activeIndex = 0;
+
+  function updateInspirationDisplay() {
+    const totalItems = inspirations.length;
+    const currentCenter = inspirations[activeIndex];
+    const topNeighbor = inspirations[(activeIndex - 1 + totalItems) % totalItems];
+    const bottomNeighbor = inspirations[(activeIndex + 1) % totalItems];
+
+    const imgMain = document.getElementById('img-main');
+    const imgTop = document.getElementById('img-top');
+    const imgBottom = document.getElementById('img-bottom');
+    const nameText = document.getElementById('who');
+    const roleText = document.getElementById('what');
+    const factsList = document.getElementById('facts');
+    const dotsContainer = document.getElementById('dots');
+    const factWrap = document.getElementById('factwrap');
+
+    factWrap.style.animation = 'none';
+    factWrap.offsetHeight; 
+    factWrap.style.animation = 'fadeUp 0.5s ease both';
+
+    nameText.textContent = currentCenter.who;
+    roleText.textContent = currentCenter.what;
+
+    factsList.innerHTML = '';
+    currentCenter.facts.forEach(bulletText => {
+      const li = document.createElement('li');
+      li.textContent = bulletText;
+      factsList.appendChild(li);
+    });
+
+    imgMain.src = currentCenter.image;
+    imgTop.src = topNeighbor.image;
+    imgBottom.src = bottomNeighbor.image;
+
+    dotsContainer.innerHTML = '';
+    inspirations.forEach((_, systemIndex) => {
+      const individualDot = document.createElement('div');
+      individualDot.className = `dot ${systemIndex === activeIndex ? 'active' : ''}`;
+      individualDot.addEventListener('click', () => {
+        if(systemIndex !== activeIndex) {
+          activeIndex = systemIndex;
+          updateInspirationDisplay();
+        }
+      });
+      dotsContainer.appendChild(individualDot);
+    });
+  }
+
+  document.getElementById('circle-top').addEventListener('click', () => {
+    activeIndex = (activeIndex - 1 + inspirations.length) % inspirations.length;
+    updateInspirationDisplay();
+  });
+
+  document.getElementById('circle-bottom').addEventListener('click', () => {
+    activeIndex = (activeIndex + 1) % inspirations.length;
+    updateInspirationDisplay();
+  });
+
+  document.addEventListener('DOMContentLoaded', () => {
+    updateInspirationDisplay();
+    evaluateAuthStatus(); // Run immediate login button calculation check
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { 
+      closeDrawer(); 
+      closeModal(); 
+    }
+  });
+</script>
+</body>
+</html>

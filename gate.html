@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GATE Preparation Matrix — Secure Dashboard</title>
+<style>
+  :root {
+    --bg: #F7F3EA;
+    --bg-soft: #FBF8F1;
+    --ink: #262521;
+    --ink-soft: #5C5A52;
+    --green: #3F5B4D;
+    --green-light: #8FA89A;
+    --green-accent: #2ecc71;
+    --line: rgba(38,37,33,0.12);
+    --serif: 'Source Serif Pro', Georgia, 'Times New Roman', serif;
+    --sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+  
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    line-height: 1.5;
+    padding: 30px 4vw;
+  }
+
+  /* ---------- ACCESS SHIELD PRIVACY WALL ---------- */
+  #privacy-gate {
+    position: fixed; inset: 0; background: var(--bg); z-index: 1000;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 20px; text-align: center;
+  }
+  .gate-card {
+    background: var(--bg-soft); border: 1px solid var(--line); padding: 40px 30px;
+    border-radius: 24px; max-width: 400px; width: 100%;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.05);
+  }
+  .gate-card h2 { font-family: var(--serif); margin-bottom: 8px; }
+  .gate-card p { font-size: 0.9rem; color: var(--ink-soft); margin-bottom: 24px; }
+  .gate-card input {
+    width: 100%; padding: 12px 16px; border-radius: 12px; border: 1px solid var(--line);
+    margin-bottom: 16px; font-size: 1rem; text-align: center;
+  }
+  .gate-card button {
+    width: 100%; padding: 12px; background: var(--ink); color: var(--bg);
+    border: none; border-radius: 12px; font-weight: 600; cursor: pointer; transition: 0.2s;
+  }
+  .gate-card button:hover { background: var(--green); }
+  .gate-msg { margin-top: 12px; font-size: 0.85rem; color: #C24B4B; font-weight: 600; }
+
+  /* ---------- BACKEND WORKSPACE ---------- */
+  #dashboard-content { display: none; max-width: 1100px; margin: 0 auto; }
+  
+  .header-area {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 32px; border-bottom: 1px solid var(--line); padding-bottom: 16px;
+  }
+  .header-area h1 { font-family: var(--serif); font-size: clamp(1.5rem, 3vw, 2.2rem); }
+  .logout-btn {
+    padding: 8px 16px; border-radius: 999px; border: 1px solid var(--ink);
+    background: none; cursor: pointer; font-size: 0.8rem; font-weight: 600;
+  }
+  .logout-btn:hover { background: var(--ink); color: var(--bg); }
+
+  .dashboard-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 24px;
+    margin-bottom: 32px;
+  }
+
+  .panel {
+    background: var(--bg-soft); border: 1px solid var(--line);
+    border-radius: 20px; padding: 24px;
+  }
+  .panel h2 { font-family: var(--serif); font-size: 1.25rem; margin-bottom: 16px; color: var(--ink); }
+
+  /* Dynamic Document Upload Section Styles */
+  .uploader-form { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+  .uploader-form input[type="text"] {
+    width: 100%; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--line); font-family: inherit; font-size: 0.9rem;
+  }
+  .file-input-wrapper { display: flex; gap: 8px; align-items: center; }
+  .btn-upload-action {
+    padding: 8px 16px; background: var(--green); color: white; border: none; border-radius: 8px;
+    font-size: 0.85rem; font-weight: 600; cursor: pointer;
+  }
+  .btn-upload-action:hover { background: var(--ink); }
+  .pyp-list { display: flex; flex-direction: column; gap: 10px; max-height: 220px; overflow-y: auto; }
+  
+  .pyp-item {
+    display: flex; justify-content: space-between; align-items: center;
+    background: var(--bg); padding: 10px 14px; border-radius: 12px; border: 1px solid var(--line);
+    position: relative;
+  }
+  .pyp-item .file-preview-trigger { 
+    font-size: 0.88rem; font-weight: 500; word-break: break-all; padding-right: 24px; 
+    color: #3C5670; text-decoration: underline; cursor: pointer;
+  }
+  .pyp-item .file-preview-trigger:hover { color: var(--green); }
+  .pyp-item span.no-file { font-size: 0.88rem; font-weight: 500; color: var(--ink-soft); }
+  
+  /* Three dots button setup */
+  .pyp-menu-trigger {
+    background: none; border: none; color: var(--ink-soft); font-size: 1.2rem;
+    cursor: pointer; padding: 0 4px; font-weight: bold; line-height: 1;
+  }
+  .pyp-menu-trigger:hover { color: var(--ink); }
+  
+  /* Dropdown context overlay card menu */
+  .pyp-dropdown-menu {
+    position: absolute; right: 14px; top: 34px; background: var(--bg-soft);
+    border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    z-index: 10; display: none; overflow: hidden;
+  }
+  .pyp-dropdown-menu button {
+    background: none; border: none; color: #C24B4B; width: 100%; text-align: left;
+    padding: 8px 16px; font-size: 0.8rem; font-weight: 600; cursor: pointer; white-space: nowrap;
+  }
+  .pyp-dropdown-menu button:hover { background: rgba(194,75,75,0.08); }
+
+  /* New Instant Preview Modal Overlay Viewport Box */
+  #preview-overlay-modal {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.6); backdrop-filter: blur(4px);
+    z-index: 2000; display: none; align-items: center; justify-content: center; padding: 20px;
+  }
+  .modal-view-container {
+    background: var(--bg); width: 100%; max-width: 850px; height: 85vh;
+    border-radius: 16px; display: flex; flex-direction: column; overflow: hidden;
+    box-shadow: 0 24px 48px rgba(0,0,0,0.2); border: 1px solid var(--line);
+  }
+  .modal-view-header {
+    background: var(--bg-soft); padding: 14px 20px; border-bottom: 1px solid var(--line);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .modal-view-header h3 { font-family: var(--serif); font-size: 1.1rem; word-break: break-all; padding-right: 15px; }
+  .modal-close-btn {
+    background: var(--ink); color: var(--bg); border: none; padding: 6px 14px;
+    border-radius: 6px; font-size: 0.8rem; font-weight: 600; cursor: pointer;
+  }
+  .modal-close-btn:hover { background: #C24B4B; }
+  .modal-view-body { flex: 1; width: 100%; height: 100%; background: #fff; }
+  .modal-view-body iframe, .modal-view-body img { width: 100%; height: 100%; border: none; object-fit: contain; }
+
+  /* Infinite Attendance Logging Grid Styles */
+  .calendar-actions { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .btn-add-day {
+    padding: 6px 12px; background: var(--ink); color: var(--bg); border: none; border-radius: 8px;
+    font-size: 0.8rem; font-weight: 600; cursor: pointer;
+  }
+  .btn-add-day:hover { background: var(--green); }
+  .attendance-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; max-height: 240px; overflow-y: auto; padding-right: 4px; }
+  .day-box {
+    aspect-ratio: 1; border: 1px solid var(--line); background: var(--bg);
+    border-radius: 8px; display: flex; align-items: center; justify-content: center;
+    font-size: 0.8rem; font-weight: 600; color: var(--ink-soft); cursor: pointer;
+    transition: all 0.2s ease; user-select: none;
+  }
+  .day-box:hover { transform: scale(1.05); border-color: var(--ink); }
+  .day-box.completed {
+    background: var(--green); color: var(--bg-soft); border-color: var(--green);
+    box-shadow: 0 4px 10px rgba(63,91,77,0.2);
+    cursor: default;
+  }
+  .log-hint { font-size: 0.75rem; color: var(--ink-soft); line-height: 1.3; }
+
+  /* ---------- INTEGRAL SUBJECT ROWS SECTION ---------- */
+  .subjects-panel { width: 100%; }
+  .subject-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 0; border-bottom: 1px solid var(--line); gap: 16px;
+  }
+  .subject-row:last-child { border-bottom: none; }
+  .subject-info { flex: 1; min-width: 160px; }
+  .subject-name { font-weight: 600; font-size: 0.95rem; }
+  
+  /* Counter Control Block System Styles */
+  .counter-block { display: flex; align-items: center; gap: 12px; }
+  .counter-display {
+    min-width: 50px; text-align: center; font-family: monospace; font-size: 1.1rem;
+    font-weight: 700; background: var(--bg); padding: 4px 10px; border-radius: 6px;
+    border: 1px solid var(--line); color: var(--green);
+  }
+  .btn-counter-inc {
+    width: 32px; height: 32px; border: 1px solid var(--ink); background: var(--bg-soft);
+    border-radius: 8px; font-weight: 700; font-size: 1.1rem; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; transition: 0.2s;
+  }
+  .btn-counter-inc:hover { background: var(--green); color: white; border-color: var(--green); }
+  
+  .rate-warning { color: #C24B4B; font-size: 0.75rem; font-weight: 600; display: none; margin-bottom: 14px; }
+
+  .back-home {
+    display: inline-flex; align-items: center; gap: 8px; color: var(--ink-soft);
+    font-size: 0.9rem; text-decoration: none; margin-bottom: 20px; transition: 0.2s;
+  }
+  .back-home:hover { color: var(--ink); }
+</style>
+</head>
+<body>
+
+<div id="privacy-gate">
+  <div class="gate-card">
+    <h2>Restricted Page</h2>
+    <p>This tracking system contains personal statistics and is only accessible by the owner.</p>
+    <input type="password" id="gate-pass" placeholder="Enter Admin Password">
+    <button id="gate-enter">Unlock Dashboard</button>
+    <div id="gate-error" class="gate-msg"></div>
+  </div>
+</div>
+
+<div id="dashboard-content">
+  <a href="index.html" class="back-home">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+    Back to Public Portfolio
+  </a>
+
+  <div class="header-area">
+    <div>
+      <h1>Achievement Tracking System on GATE</h1>
+      <p style="color: var(--ink-soft); font-size: 0.9rem; margin-top: 4px;">Private preparation workspace & core data matrix</p>
+    </div>
+    <button class="logout-btn" id="gate-logout">Lock Profile</button>
+  </div>
+
+  <div class="dashboard-grid">
+    <div class="panel">
+      <h2>Previous Year Papers & Documents</h2>
+      <div class="uploader-form">
+        <input type="text" id="doc-title-input" placeholder="Give document a name (e.g., 2025 Core Paper)">
+        <div class="file-input-wrapper">
+          <input type="file" id="doc-file-input" style="font-size: 0.8rem; flex: 1;">
+          <button class="btn-upload-action" id="btn-upload-save">Upload File</button>
+        </div>
+      </div>
+      <div class="pyp-list" id="dynamic-documents-list">
+        </div>
+    </div>
+
+    <div class="panel">
+      <div class="calendar-actions">
+        <h2>Attendance Log</h2>
+        <button class="btn-add-day" id="btn-append-day">+ Add Next Study Day</button>
+      </div>
+      <div class="calendar-actions" style="margin-bottom: 10px;">
+        <p class="log-hint">Once checked, days lock permanently. Enforces a 12-hour consistency window between new daily logging ticks.</p>
+      </div>
+      <div class="attendance-grid" id="attendance-box-grid">
+        </div>
+    </div>
+  </div>
+
+  <div class="panel subjects-panel">
+    <h2>Problems on Different Subjects (GATE EE Stream)</h2>
+    
+    <div class="rate-warning" id="global-rate-warning">
+      ⚠️ Speed Limit Warning: You cannot log more than 60 total problem completions across all subjects within a single hour frame.
+    </div>
+
+    <div id="subjects-container">
+      </div>
+  </div>
+</div>
+
+<div id="preview-overlay-modal">
+  <div class="modal-view-container">
+    <div class="modal-view-header">
+      <h3 id="modal-file-title">Document View</h3>
+      <button class="modal-close-btn" id="modal-close-trigger">Close View</button>
+    </div>
+    <div class="modal-view-body" id="modal-file-body">
+      </div>
+  </div>
+</div>
+
+<script>
+  /* ---------- ACCESS PASS PRIVACY PROTECTION SYSTEMS ---------- */
+  const passwordGate = document.getElementById('privacy-gate');
+  const dashboardArea = document.getElementById('dashboard-content');
+  const passwordInput = document.getElementById('gate-pass');
+  const unlockButton = document.getElementById('gate-enter');
+  const errorDisplay = document.getElementById('gate-error');
+  const logoutButton = document.getElementById('gate-logout');
+
+  if (localStorage.getItem('gate_authenticated_permanent') === 'true') { 
+    grantAccess(); 
+  }
+
+  unlockButton.addEventListener('click', processAuthorizationAttempt);
+  passwordInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') processAuthorizationAttempt(); });
+
+  function processAuthorizationAttempt() {
+    if (passwordInput.value === 'qwerty123') {
+      localStorage.setItem('gate_authenticated_permanent', 'true');
+      grantAccess();
+    } else {
+      errorDisplay.textContent = 'Invalid administrator authentication credentials.';
+    }
+  }
+
+  function grantAccess() {
+    passwordGate.style.display = 'none';
+    dashboardArea.style.display = 'block';
+    initializeDashboardEngine();
+  }
+
+  logoutButton.addEventListener('click', () => {
+    localStorage.removeItem('gate_authenticated_permanent');
+    window.location.reload();
+  });
+
+
+  /* ---------- CORE DASHBOARD LOGIC SUBSYSTEMS ---------- */
+  function initializeDashboardEngine() {
+    
+    // ==========================================
+    // 1. INSTANT VIEW SCREEN ARCHITECTURE MODULE
+    // ==========================================
+    const documentsContainer = document.getElementById('dynamic-documents-list');
+    const docTitleInput = document.getElementById('doc-title-input');
+    const docFileInput = document.getElementById('doc-file-input');
+    const docUploadBtn = document.getElementById('btn-upload-save');
+    
+    // Modal Selectors
+    const previewOverlay = document.getElementById('preview-overlay-modal');
+    const modalTitle = document.getElementById('modal-file-title');
+    const modalBody = document.getElementById('modal-file-body');
+    const modalClose = document.getElementById('modal-close-trigger');
+
+    let documentStorageArray = JSON.parse(localStorage.getItem('gate_uploaded_files_data_url')) || [
+      { id: 1, title: "Sample Default: GATE EE Syllabus Overview Guide", dataUrl: "", originalName: "" }
+    ];
+
+    function renderUploadedDocuments() {
+      documentsContainer.innerHTML = '';
+      if (documentStorageArray.length === 0) {
+        documentsContainer.innerHTML = '<p style="font-size:0.85rem; color:var(--ink-soft); text-align:center; padding:10px;">No documents uploaded yet.</p>';
+        return;
+      }
+      
+      documentStorageArray.forEach(docObj => {
+        const itemRow = document.createElement('div');
+        itemRow.className = 'pyp-item';
+        
+        if (docObj.dataUrl) {
+          itemRow.innerHTML = `
+            <span class="file-preview-trigger" data-id="${docObj.id}">${docObj.title}</span>
+            <button class="pyp-menu-trigger">⋮</button>
+            <div class="pyp-dropdown-menu">
+              <button class="pyp-delete-btn" data-id="${docObj.id}">Delete File</button>
+            </div>
+          `;
+        } else {
+          itemRow.innerHTML = `
+            <span class="no-file">${docObj.title}</span>
+            <button class="pyp-menu-trigger">⋮</button>
+            <div class="pyp-dropdown-menu">
+              <button class="pyp-delete-btn" data-id="${docObj.id}">Delete File</button>
+            </div>
+          `;
+        }
+        
+        const trigger = itemRow.querySelector('.pyp-menu-trigger');
+        const dropdown = itemRow.querySelector('.pyp-dropdown-menu');
+        
+        trigger.addEventListener('click', (e) => {
+          e.stopPropagation();
+          document.querySelectorAll('.pyp-dropdown-menu').forEach(menu => {
+            if (menu !== dropdown) menu.style.display = 'none';
+          });
+          dropdown.style.display = dropdown.style.display === 'block' ? 'none' : 'block';
+        });
+
+        documentsContainer.appendChild(itemRow);
+      });
+    }
+
+    // Modal Close Triggers
+    modalClose.addEventListener('click', () => {
+      previewOverlay.style.display = 'none';
+      modalBody.innerHTML = ''; 
+    });
+
+    // Delegate row item click captures to open modal instant view frames
+    documentsContainer.addEventListener('click', (e) => {
+      if (e.target.classList.contains('file-preview-trigger')) {
+        const targetId = parseInt(e.target.getAttribute('data-id'));
+        const fileObj = documentStorageArray.find(d => d.id === targetId);
+        
+        if (fileObj && fileObj.dataUrl) {
+          modalTitle.textContent = fileObj.title;
+          
+          // Check if data asset belongs to an explicit image profile type sequence framework
+          if (fileObj.dataUrl.startsWith('data:image/')) {
+            modalBody.innerHTML = `<img src="${fileObj.dataUrl}" alt="Embedded Image View">`;
+          } else {
+            // Uses standard dynamic viewport iframe rendering objects to showcase inside modal directly
+            modalBody.innerHTML = `<iframe src="${fileObj.dataUrl}"></iframe>`;
+          }
+          previewOverlay.style.display = 'flex';
+        }
+      }
+    });
+
+    document.addEventListener('click', () => {
+      document.querySelectorAll('.pyp-dropdown-menu').forEach(menu => menu.style.display = 'none');
+    });
+
+    docUploadBtn.addEventListener('click', () => {
+      const explicitName = docTitleInput.value.trim();
+      const selectedFile = docFileInput.files[0];
+
+      if (!explicitName) {
+        alert("Please specify a descriptive display name label first.");
+        return;
+      }
+
+      if (!selectedFile) {
+        alert("Please select a physical document file to upload from your device storage.");
+        return;
+      }
+
+      const fileReader = new FileReader();
+      fileReader.onload = function(event) {
+        const base64DataString = event.target.result;
+        
+        const finalDisplayName = explicitName + ` (${selectedFile.name})`;
+        const newFileObject = {
+          id: Date.now(),
+          title: finalDisplayName,
+          dataUrl: base64DataString,
+          originalName: selectedFile.name
+        };
+
+        try {
+          documentStorageArray.push(newFileObject);
+          localStorage.setItem('gate_uploaded_files_data_url', JSON.stringify(documentStorageArray));
+          
+          docTitleInput.value = '';
+          docFileInput.value = '';
+          renderUploadedDocuments();
+        } catch (storageError) {
+          alert("Storage capacity exceeded. Large files cannot be hosted directly inside local browser storage configurations. Please try a smaller file variant.");
+          documentStorageArray.pop();
+        }
+      };
+
+      fileReader.readAsDataURL(selectedFile);
+    });
+
+    documentsContainer.addEventListener('click', (event) => {
+      if (event.target.classList.contains('pyp-delete-btn')) {
+        const targetId = parseInt(event.target.getAttribute('data-id'));
+        const fileObj = documentStorageArray.find(d => d.id !== targetId);
+        
+        const confirmClear = confirm(`Are you sure you want to permanently delete "${fileObj ? fileObj.title : 'this file'}"?`);
+        if (confirmClear) {
+          documentStorageArray = documentStorageArray.filter(d => d.id !== targetId);
+          localStorage.setItem('gate_uploaded_files_data_url', JSON.stringify(documentStorageArray));
+          renderUploadedDocuments();
+        }
+      }
+    });
+
+    renderUploadedDocuments();
+
+
+    // ==========================================
+    // 2. PERMANENT ATTENDANCE LOG LOGIC
+    // ==========================================
+    const attendanceContainer = document.getElementById('attendance-box-grid');
+    const appendDayBtn = document.getElementById('btn-append-day');
+
+    let totalAllocatedDays = parseInt(localStorage.getItem('gate_calendar_total_days_v3')) || 35; 
+    let localAttendanceState = JSON.parse(localStorage.getItem('gate_attendance_state_v3')) || {};
+    let lastMarkedTimestamp = parseInt(localStorage.getItem('gate_calendar_last_timestamp_v3')) || 0;
+
+    function renderCalendarGrid() {
+      attendanceContainer.innerHTML = '';
+      for (let dayIndex = 1; dayIndex <= totalAllocatedDays; dayIndex++) {
+        const cellElement = document.createElement('div');
+        const hasCompleted = !!localAttendanceState[dayIndex];
+        cellElement.className = `day-box ${hasCompleted ? 'completed' : ''}`;
+        cellElement.textContent = dayIndex;
+        
+        cellElement.addEventListener('click', () => {
+          if (localAttendanceState[dayIndex]) return;
+
+          const currentTimeStamp = Date.now();
+          const twelveHoursInMillis = 12 * 60 * 60 * 1000;
+
+          if (currentTimeStamp - lastMarkedTimestamp < twelveHoursInMillis) {
+            const minutesRemaining = Math.ceil((twelveHoursInMillis - (currentTimeStamp - lastMarkedTimestamp)) / (1000 * 60));
+            const hoursRemaining = (minutesRemaining / 60).toFixed(1);
+            alert(`Restriction Wall: Please maintain consistency rules. You must wait an additional ${hoursRemaining} hours before logging your next study day.`);
+            return;
+          }
+          
+          cellElement.classList.add('completed');
+          localAttendanceState[dayIndex] = true;
+          lastMarkedTimestamp = currentTimeStamp;
+          
+          localStorage.setItem('gate_calendar_last_timestamp_v3', lastMarkedTimestamp.toString());
+          localStorage.setItem('gate_attendance_state_v3', JSON.stringify(localAttendanceState));
+        });
+        attendanceContainer.appendChild(cellElement);
+      }
+    }
+
+    appendDayBtn.addEventListener('click', () => {
+      totalAllocatedDays += 7; 
+      localStorage.setItem('gate_calendar_total_days_v3', totalAllocatedDays);
+      renderCalendarGrid();
+    });
+
+    renderCalendarGrid();
+
+
+    // ==========================================
+    // 3. GLOBAL WORK SAFETY COUNTER CORES
+    // ==========================================
+    const coreGateEESyllabusTopics = [
+      "General Aptitude",
+      "Engineering Mathematics",
+      "Electric Circuits",
+      "Electromagnetic Fields",
+      "Signals and Systems",
+      "Electrical Machines",
+      "Power Systems",
+      "Control Systems",
+      "Electrical and Electronic Measurements",
+      "Analog and Digital Electronics",
+      "Power Electronics"
+    ];
+
+    const subjectsRootView = document.getElementById('subjects-container');
+    const globalRateWarningBanner = document.getElementById('global-rate-warning');
+    
+    let localProblemsState = JSON.parse(localStorage.getItem('gate_problems_state_v3')) || {};
+    let globalRateLimiterTrackingArray = JSON.parse(localStorage.getItem('gate_global_rate_limiter_stamps')) || [];
+
+    subjectsRootView.innerHTML = '';
+    coreGateEESyllabusTopics.forEach(topicStringName => {
+      const referenceKey = topicStringName.replace(/\s+/g, '_').toLowerCase();
+      
+      if (localProblemsState[referenceKey] === undefined) {
+        localProblemsState[referenceKey] = 0; 
+      }
+
+      const subjectRow = document.createElement('div');
+      subjectRow.className = 'subject-row';
+
+      const detailBlock = document.createElement('div');
+      detailBlock.className = 'subject-info';
+      detailBlock.innerHTML = `<div class="subject-name">${topicStringName}</div>`;
+
+      const counterControlGroup = document.createElement('div');
+      counterControlGroup.className = 'counter-block';
+
+      const numericView = document.createElement('div');
+      numericView.className = 'counter-display';
+      numericView.id = `count-${referenceKey}`;
+      numericView.textContent = localProblemsState[referenceKey];
+
+      const plusBtn = document.createElement('button');
+      plusBtn.className = 'btn-counter-inc';
+      plusBtn.textContent = '+';
+      
+      plusBtn.addEventListener('click', () => {
+        const timestampNow = Date.now();
+        const oneHourInterval = 60 * 60 * 1000;
+
+        globalRateLimiterTrackingArray = globalRateLimiterTrackingArray.filter(time => (timestampNow - time) < oneHourInterval);
+
+        if (globalRateLimiterTrackingArray.length >= 60) {
+          globalRateWarningBanner.style.display = 'block';
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          setTimeout(() => { globalRateWarningBanner.style.display = 'none'; }, 6000);
+          return;
+        }
+
+        globalRateLimiterTrackingArray.push(timestampNow);
+        localProblemsState[referenceKey]++;
+        
+        localStorage.setItem('gate_problems_state_v3', JSON.stringify(localProblemsState));
+        localStorage.setItem('gate_global_rate_limiter_stamps', JSON.stringify(globalRateLimiterTrackingArray));
+        
+        numericView.textContent = localProblemsState[referenceKey];
+      });
+
+      counterControlGroup.appendChild(numericView);
+      counterControlGroup.appendChild(plusBtn);
+
+      subjectRow.appendChild(detailBlock);
+      subjectRow.appendChild(counterControlGroup);
+      subjectsRootView.appendChild(subjectRow);
+    });
+  }
+</script>
+</body>
+</html>

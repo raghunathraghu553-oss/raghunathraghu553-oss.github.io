@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Private Production Workspace</title>
+<style>
+  :root {
+    --bg: #F7F3EA;
+    --bg-soft: #FBF8F1;
+    --ink: #262521;
+    --ink-soft: #5C5A52;
+    --green: #3F5B4D;
+    --green-light: #8FA89A;
+    --line: rgba(38,37,33,0.12);
+    --serif: 'Source Serif Pro', Georgia, 'Times New Roman', serif;
+    --sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    --perf-high: #4B7C59;
+    --perf-mid: #D4A345;
+    --perf-low: #C24B4B;
+  }
+  
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    line-height: 1.5;
+    padding: 30px 4vw;
+  }
+
+  /* ---------- SYSTEM BLOCK INTERFACE ---------- */
+  .lockscreen-wrapper {
+    position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+    background: #141413; color: #fff; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; z-index: 9999; text-align: center;
+  }
+  .lockbox { max-width: 400px; width: 100%; padding: 30px; }
+  .lockbox svg { color: var(--perf-low); margin-bottom: 16px; }
+  .lockbox h2 { font-family: var(--serif); font-size: 1.8rem; margin-bottom: 12px; color: #FBF8F1; }
+  .lockbox p { color: #a6a49f; font-size: 0.9rem; margin-bottom: 24px; line-height: 1.6; }
+  
+  .btn-return {
+    display: inline-block; padding: 12px 24px; background: #262521; border: 1px solid rgba(255,255,255,0.1);
+    color: white; border-radius: 8px; font-weight: 600; text-decoration: none; transition: 0.2s; font-size: 0.9rem;
+  }
+  .btn-return:hover { background: #33312b; color: #fff; }
+
+  /* ---------- CALENDAR CONTAINER WRAPPER ---------- */
+  .secure-content { display: none; } 
+
+  .container { max-width: 1000px; margin: 0 auto; }
+  .nav-bar-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; }
+  .back-home { display: inline-flex; align-items: center; gap: 8px; color: var(--ink-soft); font-size: 0.9rem; text-decoration: none; }
+  .admin-badge { padding: 4px 12px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; background: rgba(63,91,77,0.1); color: var(--green); border: 1px solid var(--green-light); }
+  
+  .calendar-card { background: var(--bg-soft); border: 1px solid var(--line); border-radius: 20px; padding: 24px; margin-bottom: 30px; }
+  .calendar-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+  .calendar-header h2 { font-family: var(--serif); font-size: 1.6rem; }
+  
+  .nav-paddle { background: white; border: 1px solid var(--line); width: 40px; height: 40px; border-radius: 50%; font-size: 1.2rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+  .nav-paddle:hover { background: var(--ink); color: white; }
+
+  .weekdays-grid { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: var(--ink-soft); margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .days-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
+  
+  .cell-day { background: white; border: 1px solid var(--line); min-height: 85px; border-radius: 12px; padding: 6px 10px; cursor: pointer; display: flex; flex-direction: column; justify-content: space-between; }
+  .cell-day:hover { transform: translateY(-2px); border-color: var(--green-light); }
+  .cell-day.empty { background: transparent; border: none; cursor: default; pointer-events: none; }
+  .cell-day.selected { border: 2.5px solid var(--green) !important; background: rgba(63,91,77,0.02); }
+  
+  .day-num { font-weight: 700; font-size: 1rem; }
+  .day-dot-tray { display: flex; gap: 3px; height: 6px; }
+  .dot-indicator { width: 6px; height: 6px; border-radius: 50%; }
+
+  .perf-badge-high { background-color: rgba(75,124,89,0.12); border: 1px solid var(--perf-high); }
+  .perf-badge-high .day-num { color: var(--perf-high); }
+  .perf-badge-mid { background-color: rgba(214,163,69,0.12); border: 1px solid var(--perf-mid); }
+  .perf-badge-mid .day-num { color: var(--perf-mid); }
+  .perf-badge-low { background-color: rgba(194,75,75,0.12); border: 1px solid var(--perf-low); }
+  .perf-badge-low .day-num { color: var(--perf-low); }
+
+  .focus-date-banner { background: white; border: 1px solid var(--line); border-radius: 16px; padding: 20px; margin-bottom: 25px; display: flex; justify-content: space-between; align-items: center; }
+  .focus-date-banner h3 { font-family: var(--serif); font-size: 1.3rem; color: var(--green); }
+  .metric-pill { padding: 6px 14px; border-radius: 8px; font-weight: 700; font-size: 0.88rem; font-family: monospace; background: rgba(38,37,33,0.05); }
+
+  .result-alert-box { border-radius: 12px; padding: 16px 20px; margin-bottom: 25px; display: flex; align-items: center; gap: 12px; font-weight: 600; font-size: 0.95rem; }
+  .result-alert-box.high { background: rgba(75,124,89,0.08); color: var(--perf-high); }
+  .result-alert-box.mid { background: rgba(214,163,69,0.08); color: var(--perf-mid); }
+  .result-alert-box.low { background: rgba(194,75,75,0.08); color: var(--perf-low); }
+  .result-alert-box.pending { background: rgba(38,37,33,0.03); color: var(--ink-soft); font-style: italic; border: 1px dashed var(--line); }
+
+  /* ---------- AGENDA PANEL & REFINED LOCK STYLES ---------- */
+  .agenda-panel { background: var(--bg-soft); border: 1px solid var(--line); border-radius: 16px; padding: 24px; }
+  .agenda-panel.is-past-history { background: #EFECE4; border-color: rgba(38,37,33,0.08); }
+  .agenda-panel.is-past-history table th { background: rgba(38,37,33,0.05); color: #737169; }
+  .agenda-panel.is-past-history td { color: #6E6C64; }
+
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 12px 16px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  th { background: rgba(38,37,33,0.02); font-weight: 600; color: var(--ink-soft); font-size: 0.8rem; text-transform: uppercase; }
+  
+  .col-sl { width: 75px; font-family: monospace; color: var(--ink-soft); }
+  
+  .cycle-checkbox-btn { width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--line); background: white; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; transition: 0.2s; }
+  .cycle-checkbox-btn.state-right { background: var(--perf-high); border-color: var(--perf-high); color: white; }
+  .cycle-checkbox-btn.state-wrong { background: var(--perf-low); border-color: var(--perf-low); color: white; }
+  
+  /* Feature Lockdown Rule Modifiers */
+  .cycle-checkbox-btn.is-locked { opacity: 0.4; cursor: not-allowed !important; background: #E0DCDB; border-color: var(--line); pointer-events: none; }
+
+  .task-text-input { width: 100%; padding: 8px 12px; border: 1px solid transparent; background: transparent; font-size: 0.92rem; font-family: inherit; color: inherit; }
+  .task-text-input:focus { background: white; border-color: var(--line); outline: none; border-radius: 6px; }
+  .task-text-input:disabled { pointer-events: none; font-style: italic; color: #7C7A72; }
+
+  .btn-append-row { display: inline-flex; align-items: center; gap: 6px; background: none; border: none; color: var(--green); font-weight: 700; cursor: pointer; margin-top: 16px; padding: 6px 12px; }
+  .btn-append-row:hover { background: rgba(63,91,77,0.06); border-radius: 6px; }
+  .btn-row-del { background: none; border: none; color: var(--ink-soft); cursor: pointer; padding: 4px; }
+  .btn-row-del:hover { color: var(--perf-low); }
+</style>
+</head>
+<body>
+
+<div class="lockscreen-wrapper" id="auth-lockscreen">
+  <div class="lockbox">
+    <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+      <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+      <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+    </svg>
+    <h2>Access Explicitly Denied</h2>
+    <p>This tracking calendar layout contains sensitive private production records. You must be authenticated as the system Administrator to view or modify logs.</p>
+    <a href="index.html" class="btn-return">Return to Dashboard</a>
+  </div>
+</div>
+
+<div class="secure-content" id="protected-workspace">
+  <div class="container">
+    <div class="nav-bar-row">
+      <a href="index.html" class="back-home">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        Return to Dashboard Hub
+      </a>
+      <div class="admin-badge">Admin View Mode Enabled</div>
+    </div>
+
+    <div class="calendar-card">
+      <div class="calendar-header">
+        <button class="nav-paddle" onclick="navigateMonths(-1)">‹</button>
+        <h2 id="calendar-month-year-label">Month Year</h2>
+        <button class="nav-paddle" onclick="navigateMonths(1)">›</button>
+      </div>
+      <div class="weekdays-grid">
+        <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+      </div>
+      <div class="days-grid" id="calendar-cells-container"></div>
+    </div>
+
+    <div class="focus-date-banner">
+      <div>
+        <p style="font-size: 0.75rem; text-transform: uppercase; font-weight: 700; color: var(--ink-soft);">Selected Focus Date View</p>
+        <h3 id="focus-date-display-string">Loading Selected Date...</h3>
+      </div>
+      <div class="metric-pill" id="focus-percentage-score">Efficiency Metric: 0%</div>
+    </div>
+
+    <div id="day-performance-result-container"></div>
+
+    <div class="agenda-panel" id="agenda-panel-box">
+      <table>
+        <thead>
+          <tr>
+            <th class="col-sl">Sl. No</th>
+            <th>Planned Milestone Task Description</th>
+            <th style="width: 100px; text-align: center;">Status</th>
+            <th style="width: 60px; id='header-clear-cell'; text-align: center;">Clear</th>
+          </tr>
+        </thead>
+        <tbody id="agenda-table-body"></tbody>
+      </table>
+      <button class="btn-append-row" id="add-task-row-btn" onclick="createNewTaskRow()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Add New Task
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+const isAdminAuthenticated = localStorage.getItem('gate_authenticated_permanent') === 'true';
+
+  const calendarLedgerStorageKey = 'production_calendar_master_ledger';
+  let currentDate = new Date(); 
+  let selectedDateString = getFormattedDateKey(currentDate);
+  const monthNamesArray = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+  document.addEventListener('DOMContentLoaded', () => {
+    if (isAdminAuthenticated) {
+      revealProtectedWorkspace();
+    } else {
+      document.getElementById('auth-lockscreen').style.display = 'flex';
+    }
+  });
+
+  function revealProtectedWorkspace() {
+    document.getElementById('auth-lockscreen').style.display = 'none';
+    document.getElementById('protected-workspace').style.display = 'block';
+    renderCalendarGrid();
+    loadDailyAgendaView();
+  }
+
+  // ---------- STANDARD DATA HANDLING ENGINE ----------
+  function getMasterLedger() { return JSON.parse(localStorage.getItem(calendarLedgerStorageKey)) || {}; }
+  function saveMasterLedger(data) { localStorage.setItem(calendarLedgerStorageKey, JSON.stringify(data)); }
+  
+  // FIXED: Removed the stray semicolon inside the literal brackets
+  function getFormattedDateKey(dateObj) {
+    return `${dateObj.getFullYear()}-${String(dateObj.getMonth() + 1).padStart(2, '0')}-${String(dateObj.getDate()).padStart(2, '0')}`;
+  }
+
+  function getDayStateFlags(dateKey) {
+    const targetDate = new Date(dateKey + "T00:00:00");
+    const today = new Date();
+    const clearToday = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    const clearTarget = new Date(targetDate.getFullYear(), targetDate.getMonth(), targetDate.getDate());
+
+    return {
+      isPast: clearTarget < clearToday,
+      isToday: clearTarget.getTime() === clearToday.getTime(),
+      isFuture: clearTarget > clearToday
+    };
+  }
+
+  function renderCalendarGrid() {
+    const container = document.getElementById('calendar-cells-container');
+    const monthYearLabel = document.getElementById('calendar-month-year-label');
+    const ledger = getMasterLedger();
+    const year = currentDate.getFullYear();
+    const month = currentDate.getMonth();
+
+    monthYearLabel.textContent = `${monthNamesArray[month]} ${year}`;
+    container.innerHTML = '';
+
+    const firstDayIndex = new Date(year, month, 1).getDay();
+    const totalDaysInMonth = new Date(year, month + 1, 0).getDate();
+
+    for (let i = 0; i < firstDayIndex; i++) {
+      const emptyCell = document.createElement('div');
+      emptyCell.className = 'cell-day empty';
+      container.appendChild(emptyCell);
+    }
+
+    for (let day = 1; day <= totalDaysInMonth; day++) {
+      const iterDate = new Date(year, month, day);
+      const dateKey = getFormattedDateKey(iterDate);
+      const cell = document.createElement('div');
+      cell.className = 'cell-day';
+      if (dateKey === selectedDateString) cell.classList.add('selected');
+
+      if (ledger[dateKey] && ledger[dateKey].length > 0) {
+        const stats = calculateCompletionPerformance(ledger[dateKey]);
+        if (stats.total > 0) {
+          const score = (stats.completed / stats.total) * 100;
+          if (score >= 90) cell.classList.add('perf-badge-high');
+          else if (score >= 50) cell.classList.add('perf-badge-mid');
+          else cell.classList.add('perf-badge-low');
+        }
+      }
+
+      cell.onclick = () => { selectedDateString = dateKey; renderCalendarGrid(); loadDailyAgendaView(); };
+      cell.innerHTML = `<span class="day-num">${String(day).padStart(2, '0')}</span><div class="day-dot-tray"></div>`;
+      
+      const dayTasks = ledger[dateKey] || [];
+      const tray = cell.querySelector('.day-dot-tray');
+      dayTasks.slice(0, 4).forEach(t => {
+        const dot = document.createElement('span');
+        dot.className = 'dot-indicator';
+        dot.style.background = t.status === 'right' ? 'var(--perf-high)' : (t.status === 'wrong' ? 'var(--perf-low)' : 'var(--line)');
+        tray.appendChild(dot);
+      });
+      container.appendChild(cell);
+    }
+  }
+
+  function navigateMonths(directionCount) {
+    currentDate.setMonth(currentDate.getMonth() + directionCount);
+    renderCalendarGrid();
+  }
+
+  function calculateCompletionPerformance(tasksArray) {
+    return { total: tasksArray.length, completed: tasksArray.filter(t => t.status === 'right').length };
+  }
+
+  function loadDailyAgendaView() {
+    const ledger = getMasterLedger();
+    const dayTasks = ledger[selectedDateString] || [];
+    const parsedDate = new Date(selectedDateString + "T00:00:00");
+    
+    document.getElementById('focus-date-display-string').textContent = parsedDate.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+    const tbody = document.getElementById('agenda-table-body');
+    const panelBox = document.getElementById('agenda-panel-box');
+    const appendBtn = document.getElementById('add-task-row-btn');
+    tbody.innerHTML = '';
+
+    const flags = getDayStateFlags(selectedDateString);
+
+    if (flags.isPast) {
+      panelBox.classList.add('is-past-history');
+      appendBtn.style.display = 'none';
+    } else {
+      panelBox.classList.remove('is-past-history');
+      appendBtn.style.display = 'inline-flex';
+    }
+
+    const stats = calculateCompletionPerformance(dayTasks);
+    const finalScore = stats.total > 0 ? Math.round((stats.completed / stats.total) * 100) : 0;
+    document.getElementById('focus-percentage-score').textContent = `Efficiency Metric: ${finalScore}%`;
+
+    renderPerformanceResultModule(finalScore, selectedDateString);
+
+    if (dayTasks.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: var(--ink-soft); font-style: italic; padding: 24px;">No timeline tracking tasks registered for this coordinate.</td></tr>`;
+      return;
+    }
+
+    dayTasks.forEach((task, index) => {
+      const tr = document.createElement('tr');
+      
+      const isInputDisabled = flags.isPast ? 'disabled' : '';
+      const statusBtnModifier = flags.isFuture ? 'is-locked' : '';
+      const deleteActionColumn = flags.isPast ? '' : `<button class="btn-row-del" onclick="deleteTaskRow(${index})">✕</button>`;
+
+      tr.innerHTML = `
+        <td class="col-sl">${String(index + 1).padStart(2, '0')}</td>
+        <td><input type="text" class="task-text-input" ${isInputDisabled} value="${task.text.replace(/"/g, '&quot;')}" onchange="updateTaskText(${index}, this.value)"></td>
+        <td style="text-align: center;">
+          <button class="cycle-checkbox-btn ${statusBtnModifier} ${task.status === 'right' ? 'state-right' : task.status === 'wrong' ? 'state-wrong' : ''}" onclick="cycleTaskStatus(${index})">
+            ${task.status === 'right' ? '✓' : task.status === 'wrong' ? '✕' : ''}
+          </button>
+        </td>
+        <td style="text-align: center;">${deleteActionColumn}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function renderPerformanceResultModule(score, dateKey) {
+    const container = document.getElementById('day-performance-result-container');
+    const today = new Date();
+    const flags = getDayStateFlags(dateKey);
+
+    if (flags.isPast || (flags.isToday && today.getHours() >= 22)) {
+      let alertClass = 'low', message = `Result of the day: Bad! (${score}%)`;
+      if (score === 100) { alertClass = 'high'; message = `Result of the day: Top notch (100%)`; }
+      else if (score >= 90) { alertClass = 'high'; message = `Result of the day: Well done (${score}%)`; }
+      else if (score >= 50) { alertClass = 'mid'; message = `Result of the day: Work hard complete it you have another 2 hours (${score}%)`; }
+      container.innerHTML = `<div class="result-alert-box ${alertClass}">📊 ${message}</div>`;
+    } else if (flags.isFuture) {
+      container.innerHTML = `<div class="result-alert-box pending">🔮 Future agenda planning view mode active. Execution metrics are disabled until this day arrives.</div>`;
+    } else {
+      container.innerHTML = `<div class="result-alert-box pending">⏳ Daily performance updates lock in automatically at 10:00 PM tonight.</div>`;
+    }
+  }
+
+  function createNewTaskRow() {
+    const flags = getDayStateFlags(selectedDateString);
+    if (flags.isPast) return;
+
+    let ledger = getMasterLedger();
+    if (!ledger[selectedDateString]) ledger[selectedDateString] = [];
+    ledger[selectedDateString].push({ text: '', status: 'empty' });
+    saveMasterLedger(ledger); loadDailyAgendaView(); renderCalendarGrid();
+  }
+
+  function updateTaskText(index, value) {
+    const flags = getDayStateFlags(selectedDateString);
+    if (flags.isPast) return;
+
+    let ledger = getMasterLedger();
+    if (ledger[selectedDateString]?.[index]) { ledger[selectedDateString][index].text = value.trim(); saveMasterLedger(ledger); }
+  }
+
+  function cycleTaskStatus(index) {
+    const flags = getDayStateFlags(selectedDateString);
+    if (flags.isPast || flags.isFuture) return;
+
+    let ledger = getMasterLedger();
+    if (ledger[selectedDateString]?.[index]) {
+      const s = ledger[selectedDateString][index].status;
+      ledger[selectedDateString][index].status = s === 'empty' ? 'right' : s === 'right' ? 'wrong' : 'empty';
+      saveMasterLedger(ledger); loadDailyAgendaView(); renderCalendarGrid();
+    }
+  }
+
+  function deleteTaskRow(index) {
+    const flags = getDayStateFlags(selectedDateString);
+    if (flags.isPast) return;
+
+    let ledger = getMasterLedger();
+    if (ledger[selectedDateString]) {
+      ledger[selectedDateString].splice(index, 1);
+      if (ledger[selectedDateString].length === 0) delete ledger[selectedDateString];
+      saveMasterLedger(ledger); loadDailyAgendaView(); renderCalendarGrid();
+    }
+  }
+</script>
+</body>
+</html>

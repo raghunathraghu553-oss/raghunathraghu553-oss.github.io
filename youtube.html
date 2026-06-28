@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Science Easy — YouTube Works</title>
+<style>
+  :root {
+    --bg: #F7F3EA;
+    --bg-soft: #FBF8F1;
+    --ink: #262521;
+    --ink-soft: #5C5A52;
+    --green: #3F5B4D;
+    --green-light: #8FA89A;
+    --yt-red: #C24B4B;
+    --line: rgba(38,37,33,0.12);
+    --serif: 'Source Serif Pro', Georgia, 'Times New Roman', serif;
+    --sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+  
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    line-height: 1.5;
+    padding: 30px 4vw;
+  }
+
+  .container { max-width: 1100px; margin: 0 auto; }
+
+  .nav-bar-row {
+    display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;
+  }
+  .back-home {
+    display: inline-flex; align-items: center; gap: 8px; color: var(--ink-soft);
+    font-size: 0.9rem; text-decoration: none; transition: 0.2s;
+  }
+  .back-home:hover { color: var(--ink); }
+
+  .admin-badge {
+    padding: 4px 12px; border-radius: 999px; font-size: 0.75rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.05em; display: none;
+    background: rgba(63,91,77,0.1); color: var(--green); border: 1px solid var(--green-light);
+  }
+
+  .header-area {
+    margin-bottom: 30px; border-bottom: 1px solid var(--line); padding-bottom: 20px;
+  }
+  .header-area h1 { font-family: var(--serif); font-size: clamp(1.8rem, 4vw, 2.5rem); margin-bottom: 6px; }
+  
+  .channel-banner {
+    display: inline-flex; align-items: center; gap: 10px; background: white; 
+    border: 1px solid var(--line); padding: 12px 20px; border-radius: 12px; 
+    text-decoration: none; color: var(--ink); transition: 0.2s; margin-top: 10px;
+  }
+  .channel-banner:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.04); border-color: var(--yt-red); }
+  .channel-icon { width: 12px; height: 12px; background: var(--yt-red); border-radius: 50%; display: inline-block; }
+  .channel-name { font-weight: 700; color: var(--yt-red); font-size: 1.05rem; }
+
+  /* ---------- RE-ENGINEERED UNIFIED ADMIN FORM ---------- */
+  .admin-panel {
+    background: var(--bg-soft); border: 1px solid var(--line); border-radius: 16px;
+    padding: 24px; margin-bottom: 30px; display: none;
+  }
+  .admin-panel h3 { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-soft); margin-bottom: 16px; }
+  
+  .unified-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; align-items: flex-end;
+  }
+  .form-group { display: flex; flex-direction: column; gap: 4px; }
+  .form-group label { font-size: 0.75rem; font-weight: 600; color: var(--ink-soft); }
+  .form-group input, .form-group select { padding: 10px 12px; border-radius: 6px; border: 1px solid var(--line); font-size: 0.88rem; background: #fff; color: var(--ink); }
+  
+  .btn-action {
+    padding: 11px 16px; background: var(--green); color: white; border: none; font-size: 0.88rem;
+    border-radius: 6px; font-weight: 600; cursor: pointer; transition: 0.2s; text-align: center;
+  }
+  .btn-action:hover { background: var(--ink); }
+
+  /* ---------- DOUBLE COLUMN LAYOUT ---------- */
+  .workspace-layout {
+    display: grid; grid-template-columns: 280px 1fr; gap: 30px; min-height: 450px;
+  }
+  @media (max-width: 768px) { .workspace-layout { grid-template-columns: 1fr; } }
+
+  .playlist-sidebar {
+    background: var(--bg-soft); border: 1px solid var(--line); border-radius: 16px; padding: 20px;
+    display: flex; flex-direction: column; gap: 10px; height: fit-content;
+  }
+  .sidebar-title { font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-soft); margin-bottom: 6px; }
+  
+  .playlist-tab {
+    display: flex; justify-content: space-between; align-items: center; width: 100%;
+    padding: 12px 16px; border-radius: 10px; background: white; border: 1px solid var(--line);
+    text-align: left; font-size: 0.95rem; font-weight: 600; color: var(--ink); cursor: pointer; transition: 0.2s;
+  }
+  .playlist-tab:hover { border-color: var(--green-light); background: rgba(63,91,77,0.02); }
+  .playlist-tab.active { background: var(--green); color: white; border-color: var(--green); }
+  
+  .btn-tab-del {
+    background: none; border: none; color: #C24B4B; font-size: 0.75rem; padding: 2px 6px; 
+    border-radius: 4px; cursor: pointer; display: none;
+  }
+  .btn-tab-del:hover { background: rgba(194,75,75,0.15); color: white; }
+
+  .content-display {
+    background: var(--bg-soft); border: 1px solid var(--line); border-radius: 16px; padding: 26px;
+  }
+  .active-playlist-heading {
+    font-family: var(--serif); font-size: 1.5rem; color: var(--green); margin-bottom: 20px;
+    border-bottom: 1px solid var(--line); padding-bottom: 10px;
+  }
+
+  .video-list-deck { display: flex; flex-direction: column; gap: 16px; }
+  
+  .video-card {
+    background: white; border: 1px solid var(--line); border-radius: 12px; padding: 16px;
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 16px;
+  }
+  .video-details { flex: 1; }
+  .video-title { font-size: 1.05rem; font-weight: 600; color: var(--ink); margin-bottom: 4px; }
+  .video-desc { font-size: 0.88rem; color: var(--ink-soft); margin-bottom: 12px; }
+  
+  .video-link-anchor {
+    display: inline-flex; align-items: center; gap: 6px; font-size: 0.82rem; font-weight: 700;
+    color: var(--yt-red); text-decoration: none; border: 1px solid rgba(194,75,75,0.2);
+    padding: 6px 12px; border-radius: 6px; background: rgba(194,75,75,0.03); transition: 0.2s;
+  }
+  .video-link-anchor:hover { background: var(--yt-red); color: white; }
+
+  .btn-item-del {
+    background: none; border: none; color: #C24B4B; font-size: 0.8rem; font-weight: 600;
+    padding: 6px 10px; border-radius: 4px; cursor: pointer; display: none;
+  }
+  .btn-item-del:hover { background: rgba(194,75,75,0.08); }
+
+  .empty-state { text-align: center; color: var(--ink-soft); padding: 40px; font-style: italic; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="nav-bar-row">
+    <a href="index.html" class="back-home">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      Back to Home Portfolio
+    </a>
+    <div id="admin-badge" class="admin-badge">Admin Workspace Unlocked</div>
+  </div>
+
+  <div class="header-area">
+    <h1>YouTube Production Works</h1>
+    <!-- Verified Channel URL Redirect Target -->
+    <a href="https://youtube.com/@raghunathraghu3378?si=NNSHggLcqGriyfXN" target="_blank" class="channel-banner">
+      <span class="channel-icon"></span>
+      Official YouTube Hub: <span class="channel-name">Science Easy</span>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="color: var(--ink-soft);"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/></svg>
+    </a>
+  </div>
+
+  <!-- RE-ENGINEERED ALL-IN-ONE ADMIN INTERFACE PANEL -->
+  <div class="admin-panel" id="yt-admin-form">
+    <h3>Deploy Content & Playlist Creator Tools</h3>
+    <div class="unified-grid">
+      
+      <div class="form-group">
+        <label>Select Target Playlist Location</label>
+        <select id="upload-pl-selector" onchange="toggleNewPlaylistField()">
+          <!-- Populated dynamically via JS engine -->
+        </select>
+      </div>
+
+      <div class="form-group" id="new-playlist-input-wrapper" style="display: none;">
+        <label style="color: var(--yt-red); font-weight: 700;">Name of New Playlist</label>
+        <input type="text" id="new-pl-title" placeholder="e.g., Signals & Systems">
+      </div>
+
+      <div class="form-group">
+        <label>Video Title</label>
+        <input type="text" id="v-title" placeholder="e.g., Lecture 01 Basics">
+      </div>
+
+      <div class="form-group">
+        <label>Short Description</label>
+        <input type="text" id="v-desc" placeholder="Brief outline...">
+      </div>
+
+      <div class="form-group">
+        <label>YouTube Video Link URL</label>
+        <input type="url" id="v-url" placeholder="https://www.youtube.com/watch?v=...">
+      </div>
+
+      <button class="btn-action" onclick="executeAdminPublish()">Submit Content</button>
+    </div>
+  </div>
+
+  <!-- DOUBLE COLUMN DISPLAY WORKSPACE -->
+  <div class="workspace-layout">
+    
+    <!-- Left Navigation Shelf -->
+    <div class="playlist-sidebar">
+      <div class="sidebar-title">Playlists Track</div>
+      <div id="playlist-tabs-box" style="display: flex; flex-direction: column; gap: 8px;"></div>
+    </div>
+
+    <!-- Right Content Window Shell -->
+    <div class="content-display" id="content-viewscreen">
+      <!-- Default view state asks user to pick a category first -->
+      <div class="empty-state" style="padding-top: 80px;">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--ink-soft)" stroke-width="1" style="margin-bottom: 12px; opacity: 0.6;"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z"/><polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02" fill="var(--ink-soft)" style="opacity: 0.4;"/></svg>
+        <p style="font-weight: 600; font-size: 1.05rem;">No playlist track selected</p>
+        <p style="font-size: 0.85rem; margin-top: 4px;">Click any category on the left sidebar to access its video items.</p>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  const playlistsStorageKey = 'youtube_playlists_manifest';
+  const videoContentStorageKey = 'youtube_playlist_videos_map';
+
+  const isAdmin = localStorage.getItem('gate_authenticated_permanent') === 'true';
+  let activePlaylistId = null; // Stays null until an explicit click event triggers a refresh
+
+  document.addEventListener('DOMContentLoaded', () => {
+    initializeMockDataIfEmpty();
+    
+    if (isAdmin) {
+      document.getElementById('admin-badge').style.display = 'inline-block';
+      document.getElementById('yt-admin-form').style.display = 'block';
+    }
+    
+    renderSidebarTabs();
+    populateAdminDropdown();
+  });
+
+  function getPlaylists() {
+    return JSON.parse(localStorage.getItem(playlistsStorageKey)) || [];
+  }
+
+  function getVideosMap() {
+    return JSON.parse(localStorage.getItem(videoContentStorageKey)) || {};
+  }
+
+  function initializeMockDataIfEmpty() {
+    if (!localStorage.getItem(playlistsStorageKey)) {
+      const standardPlaylists = [
+        { id: 'pl-1', title: 'Maths' },
+        { id: 'pl-2', title: 'GATE' },
+        { id: 'pl-3', title: 'Other playlists' }
+      ];
+      localStorage.setItem(playlistsStorageKey, JSON.stringify(standardPlaylists));
+
+      const standardVideos = {
+        'pl-1': [
+          { id: 101, title: 'Linear Algebra: Systems of Equations', desc: 'Comprehensive conceptual deep dive into row operations and vector spaces.', url: 'https://youtube.com/@raghunathraghu3378?si=NNSHggLcqGriyfXN' }
+        ],
+        'pl-2': [
+          { id: 102, title: 'GATE Core: Network Theory Fundamentals', desc: 'Analysis of KCL/KVL matrix loop problems for electrical engineering papers.', url: 'https://youtube.com/@raghunathraghu3378?si=NNSHggLcqGriyfXN' }
+        ],
+        'pl-3': []
+      };
+      localStorage.setItem(videoContentStorageKey, JSON.stringify(standardVideos));
+    }
+  }
+
+  function renderSidebarTabs() {
+    const box = document.getElementById('playlist-tabs-box');
+    const lists = getPlaylists();
+    box.innerHTML = '';
+
+    lists.forEach(pl => {
+      const btn = document.createElement('button');
+      btn.className = `playlist-tab ${pl.id === activePlaylistId ? 'active' : ''}`;
+      btn.onclick = () => switchPlaylistTab(pl.id);
+      
+      btn.innerHTML = `
+        <span>${pl.title}</span>
+        <span class="btn-tab-del" onclick="deletePlaylistTrack(event, '${pl.id}')">✕</span>
+      `;
+
+      if (isAdmin) {
+        btn.querySelector('.btn-tab-del').style.display = 'inline-block';
+      }
+      box.appendChild(btn);
+    });
+  }
+
+  // RE-DESIGNED ACTION FILTER: This matches your strict request. Content only appears on user click.
+  function switchPlaylistTab(id) {
+    activePlaylistId = id;
+    renderSidebarTabs();
+    
+    const lists = getPlaylists();
+    const currentTrack = lists.find(p => p.id === id);
+    const viewscreen = document.getElementById('content-viewscreen');
+    
+    if (!currentTrack) {
+      return;
+    }
+
+    // Overwrite viewscreen wrapper frame structure dynamically
+    viewscreen.innerHTML = `
+      <h2 class="active-playlist-heading">${currentTrack.title}</h2>
+      <div id="video-deck" class="video-list-deck"></div>
+    `;
+
+    renderVideoCardsDeck(id);
+  }
+
+  function renderVideoCardsDeck(playlistId) {
+    const deck = document.getElementById('video-deck');
+    if (!deck) return;
+
+    const videos = getVideosMap()[playlistId] || [];
+    deck.innerHTML = '';
+
+    if (videos.length === 0) {
+      deck.innerHTML = `<div class="empty-state">This playlist does not contain any published video resources yet.</div>`;
+      return;
+    }
+
+    videos.forEach(v => {
+      const card = document.createElement('div');
+      card.className = 'video-card';
+      
+      card.innerHTML = `
+        <div class="video-details">
+          <div class="video-title">${v.title}</div>
+          <div class="video-desc">${v.desc || 'No descriptive context provided.'}</div>
+          <a href="${v.url}" target="_blank" class="video-link-anchor">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            Watch Video Lecture
+          </a>
+        </div>
+        <button class="btn-item-del" onclick="deleteVideoItem(${v.id})">Delete</button>
+      `;
+
+      if (isAdmin) {
+        card.querySelector('.btn-item-del').style.display = 'inline-block';
+      }
+      deck.appendChild(card);
+    });
+  }
+
+  // ---------- RE-ENGINEERED REVENUE SELECT MANAGEMENT DROPDOWN ----------
+  function populateAdminDropdown() {
+    const selector = document.getElementById('upload-pl-selector');
+    if (!selector) return;
+
+    const lists = getPlaylists();
+    selector.innerHTML = '';
+
+    lists.forEach(pl => {
+      const opt = document.createElement('option');
+      opt.value = pl.id;
+      opt.textContent = `Upload to: ${pl.title}`;
+      selector.appendChild(opt);
+    });
+
+    // Append standard prompt field targeting tail-end as requested
+    const newPlaylistOpt = document.createElement('option');
+    newPlaylistOpt.value = 'CREATE_NEW';
+    newPlaylistOpt.textContent = '[ + Create New Playlist ]';
+    selector.appendChild(newPlaylistOpt);
+
+    toggleNewPlaylistField();
+  }
+
+  function toggleNewPlaylistField() {
+    const selector = document.getElementById('upload-pl-selector');
+    const wrapper = document.getElementById('new-playlist-input-wrapper');
+    if (selector.value === 'CREATE_NEW') {
+      wrapper.style.display = 'flex';
+    } else {
+      wrapper.style.display = 'none';
+    }
+  }
+
+  // ---------- UNIFIED MASTER RUN METHOD ----------
+  function executeAdminPublish() {
+    const selector = document.getElementById('upload-pl-selector');
+    const titleInput = document.getElementById('v-title');
+    const descInput = document.getElementById('v-desc');
+    const urlInput = document.getElementById('v-url');
+
+    let targetPlaylistId = selector.value;
+    
+    // Step A: If the selection points to the terminal creation node, assemble playlist first
+    if (targetPlaylistId === 'CREATE_NEW') {
+      const newTitleInput = document.getElementById('new-pl-title');
+      const newTitle = newTitleInput.value.trim();
+      
+      if (!newTitle) {
+        alert('Please specify the name of the new playlist.');
+        return;
+      }
+
+      let lists = getPlaylists();
+      targetPlaylistId = 'pl-' + Date.now();
+      
+      lists.push({ id: targetPlaylistId, title: newTitle });
+      localStorage.setItem(playlistsStorageKey, JSON.stringify(lists));
+      
+      let map = getVideosMap();
+      map[targetPlaylistId] = [];
+      localStorage.setItem(videoContentStorageKey, JSON.stringify(map));
+
+      newTitleInput.value = '';
+      renderSidebarTabs();
+      populateAdminDropdown();
+    }
+
+    // Step B: Append video entry parameters into selected dataset map node array
+    const videoTitle = titleInput.value.trim();
+    const videoDesc = descInput.value.trim();
+    let videoUrl = urlInput.value.trim();
+
+    if (!videoTitle) {
+      alert('Video lecture title is mandatory to submit.');
+      return;
+    }
+    if (!videoUrl) {
+      videoUrl = 'https://youtube.com/@raghunathraghu3378?si=NNSHggLcqGriyfXN';
+    }
+
+    let map = getVideosMap();
+    if (!map[targetPlaylistId]) map[targetPlaylistId] = [];
+
+    map[targetPlaylistId].push({
+      id: Date.now(),
+      title: videoTitle,
+      desc: videoDesc,
+      url: videoUrl
+    });
+
+    localStorage.setItem(videoContentStorageKey, JSON.stringify(map));
+
+    // Cleanup form layout view states
+    titleInput.value = '';
+    descInput.value = '';
+    urlInput.value = '';
+
+    // Automatically shift workspace viewing pane to the target modified track
+    switchPlaylistTab(targetPlaylistId);
+  }
+
+  function deletePlaylistTrack(event, playlistId) {
+    event.stopPropagation();
+    if (confirm('Are you certain you want to delete this playlist track along with all its logged videos?')) {
+      let lists = getPlaylists().filter(p => p.id !== playlistId);
+      localStorage.setItem(playlistsStorageKey, JSON.stringify(lists));
+
+      let map = getVideosMap();
+      delete map[playlistId];
+      localStorage.setItem(videoContentStorageKey, JSON.stringify(map));
+
+      activePlaylistId = null;
+      renderSidebarTabs();
+      populateAdminDropdown();
+      
+      // Reset workspace layout wrapper panel to pristine state
+      document.getElementById('content-viewscreen').innerHTML = `
+        <div class="empty-state" style="padding-top: 80px;">
+          <p style="font-weight: 600;">No playlist track selected</p>
+        </div>
+      `;
+    }
+  }
+
+  function deleteVideoItem(videoId) {
+    if (confirm('Remove this video entry card from the dashboard?')) {
+      let map = getVideosMap();
+      if (map[activePlaylistId]) {
+        map[activePlaylistId] = map[activePlaylistId].filter(v => v.id !== videoId);
+        localStorage.setItem(videoContentStorageKey, JSON.stringify(map));
+        renderVideoCardsDeck(activePlaylistId);
+      }
+    }
+  }
+</script>
+</body>
+</html>
